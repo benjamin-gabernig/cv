@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Danach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#000;
+  --ink:#141414;
+  --line:#2a2a2a;
+  --mute:#8a8a8a;
+  --soft:#c9c9c9;
+  --white:#fff;
+  --flame:#e9b872;      /* the only accent: candlelight */
+  --ok:#9fc7a8;         /* tiny legal-status dot */
+  --serif:"Bodoni Moda", Georgia, serif;
+  --sans:"Manrope", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#1c1c1c;color:var(--white);font-family:var(--sans);font-size:15px;line-height:1.5;
+  display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1.5px solid var(--flame);outline-offset:3px;border-radius:4px}
+
+/* phone frame on desktop, full screen on phones */
+.phone{width:390px;height:844px;background:var(--black);border-radius:46px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 10px #0a0a0a,0 0 0 11px #333,0 40px 80px rgba(0,0,0,.6);display:flex;flex-direction:column}
+@media (max-width:480px){body{display:block}.phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}}
+
+.status{height:46px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px;font-size:13px;font-weight:600}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 22px 28px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.view{display:none}
+.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on,.sheet,.flame i{animation:none!important;transition:none!important}}
+
+/* type */
+h1{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.05;letter-spacing:-.01em}
+h2{font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.15;margin-bottom:6px}
+h3{font-size:15px;font-weight:600}
+.lede{color:var(--soft);margin-top:10px;max-width:32ch}
+.small{font-size:13px;color:var(--mute)}
+.sec{margin-top:34px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+
+/* buttons */
+.btn{display:block;width:100%;padding:16px;border-radius:999px;background:var(--white);color:var(--black);font-weight:600;text-align:center}
+.btn.ghost{background:none;color:var(--white);border:1px solid var(--line)}
+.link{color:var(--soft);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.chip{padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;white-space:nowrap;color:var(--soft)}
+.chip.on{background:var(--white);color:var(--black);border-color:var(--white)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -22px;padding:0 22px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+
+/* ---------- welcome ---------- */
+.welcome{min-height:100%;display:flex;flex-direction:column;padding-top:60px}
+.flame{width:14px;height:64px;position:relative;margin-bottom:48px}
+.flame i{position:absolute;left:3px;top:0;width:8px;height:22px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  background:var(--flame);box-shadow:0 0 24px 6px rgba(233,184,114,.35);animation:flick 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.flame b{position:absolute;left:6px;top:24px;width:2px;height:40px;background:var(--white)}
+@keyframes flick{0%,100%{transform:scaleY(1) rotate(0)}40%{transform:scaleY(1.08) rotate(-2deg)}70%{transform:scaleY(.95) rotate(1.5deg)}}
+.welcome .choices{margin-top:auto;display:grid;gap:12px}
+.choice{text-align:left;padding:20px;border:1px solid var(--line);border-radius:22px;display:block;width:100%}
+.choice:hover{border-color:var(--mute)}
+.choice h3{font-family:var(--serif);font-weight:400;font-size:22px;margin-bottom:4px}
+.choice p{color:var(--mute);font-size:14px}
+
+/* ---------- life line (memorable element) ---------- */
+.life{margin-top:26px}
+.life .years{display:flex;justify-content:space-between;font-family:var(--serif);font-size:15px;color:var(--soft)}
+.life .bar{height:1px;background:var(--white);margin:10px 0;position:relative}
+.life .bar::after{content:"";position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--flame);box-shadow:0 0 12px var(--flame)}
+.life .bar::before{content:"";position:absolute;left:0;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--white)}
+
+/* ---------- steps ---------- */
+.progress{display:flex;gap:4px;margin:22px 0 6px}
+.progress span{flex:1;height:3px;background:var(--line);border-radius:2px}
+.progress span.d{background:var(--white)}
+.step{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.tick{width:22px;height:22px;border:1px solid var(--mute);border-radius:50%;margin-top:2px;display:grid;place-items:center}
+.step.done .tick{background:var(--white);border-color:var(--white)}
+.step.done .tick::after{content:"";width:9px;height:5px;border-left:2px solid #000;border-bottom:2px solid #000;transform:rotate(-45deg) translate(1px,-1px)}
+.step.done h3{color:var(--mute);text-decoration:line-through}
+.step .when{font-size:12px;color:var(--mute);white-space:nowrap;margin-top:3px}
+.step .when.urgent{color:var(--flame)}
+.step p{font-size:13px;color:var(--mute);margin-top:2px}
+.phase{font-family:var(--serif);font-size:18px;margin-top:28px;color:var(--soft)}
+
+.accounts{display:grid;gap:10px}
+.acc{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:18px}
+.acc .ic{width:36px;height:36px;border-radius:10px;background:var(--ink);display:grid;place-items:center;font-weight:600;font-size:14px}
+.acc .t{flex:1}
+.acc .t p{font-size:12px;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:12px}
+.seg button{padding:6px 10px;color:var(--mute)}
+.seg button.on{background:var(--white);color:#000}
+
+/* ---------- marketplace ---------- */
+.search{display:flex;align-items:center;gap:10px;padding:14px 18px;border:1px solid var(--line);border-radius:999px;margin:20px 0 16px;color:var(--mute)}
+.search svg{flex:none}
+.feature{margin-top:22px;border-radius:26px;overflow:hidden;position:relative;height:260px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;text-align:left;width:100%}
+.feature .art{position:absolute;inset:0}
+.feature .txt{position:relative}
+.feature h2{font-size:30px}
+.feature p{color:var(--soft);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{text-align:left;width:100%}
+.card .art{aspect-ratio:1/1.1;border-radius:20px;overflow:hidden;position:relative;margin-bottom:10px;border:1px solid #1d1d1d}
+.card h3{font-size:14px;line-height:1.3}
+.card p{font-size:12px;color:var(--mute)}
+.legal{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--soft);margin-top:4px}
+.legal::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.legal.abroad::before{background:none;border:1px solid var(--soft)}
+.legal.soon::before{background:var(--flame)}
+
+.places{display:flex;gap:14px;overflow-x:auto;margin:0 -22px;padding:0 22px;scrollbar-width:none}
+.places::-webkit-scrollbar{display:none}
+.place{flex:none;width:220px;text-align:left}
+.place .art{height:150px;border-radius:20px;overflow:hidden;margin-bottom:10px;border:1px solid #1d1d1d}
+.rating{font-size:12px;color:var(--soft)}
+
+.make{margin-top:34px;padding:24px;border:1px dashed var(--mute);border-radius:24px;text-align:left;width:100%}
+.make h2{font-size:24px}
+.make p{color:var(--mute);font-size:14px;margin:4px 0 16px}
+
+/* ---------- sheet ---------- */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:var(--black);border-top:1px solid var(--line);border-radius:30px 30px 0 0;
+  z-index:21;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0;flex:none}
+.sheet .body{overflow-y:auto;padding:18px 22px 30px}
+.sheet .hero-art{height:180px;border-radius:22px;overflow:hidden;margin-bottom:18px;border:1px solid #1d1d1d}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:18px 0}
+.facts div{background:var(--black);padding:12px 14px}
+.facts span{display:block;font-size:12px;color:var(--mute)}
+.provider{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.provider .av{width:44px;height:44px;border-radius:50%;background:var(--ink);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-size:18px}
+.provider .t{flex:1}
+.provider .t p{font-size:12px;color:var(--mute)}
+.provider .pr{text-align:right;font-size:14px}
+.provider .pr span{display:block;font-size:11px;color:var(--mute)}
+.radio{width:20px;height:20px;border:1px solid var(--mute);border-radius:50%;flex:none}
+.provider.sel .radio{border:6px solid var(--white)}
+
+/* ---------- avatar ---------- */
+.portrait{width:96px;height:96px;border-radius:50%;margin:16px auto 14px;position:relative;
+  background:radial-gradient(circle at 50% 38%,#d9d9d9 0 18%,transparent 19%),radial-gradient(ellipse at 50% 100%,#d9d9d9 0 42%,transparent 43%),#262626;filter:grayscale(1);overflow:hidden}
+.portrait::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--flame);opacity:.6}
+.center{text-align:center}
+.ai-note{font-size:12px;color:var(--mute);text-align:center;margin:8px auto 0;max-width:30ch}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.msg{max-width:82%;padding:12px 16px;border-radius:20px;font-size:14px}
+.msg.her{background:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px;font-family:var(--serif);font-size:16px;line-height:1.4}
+.msg.me{background:var(--white);color:#000;align-self:flex-end;border-bottom-right-radius:6px}
+.typing{display:flex;gap:4px;padding:16px}
+.typing i{width:5px;height:5px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{opacity:.2}}
+.compose{display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;background:var(--black);padding-top:8px}
+.compose input{flex:1;background:none;border:1px solid var(--line);border-radius:999px;padding:12px 18px;color:var(--white);font:inherit;font-size:14px}
+.compose input::placeholder{color:var(--mute)}
+.compose button{width:46px;height:46px;border-radius:50%;background:var(--white);color:#000;display:grid;place-items:center;flex:none}
+.prompts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+.tl{margin-top:8px;border-left:1px solid var(--line);margin-left:6px}
+.tl-item{position:relative;padding:0 0 22px 22px}
+.tl-item::before{content:"";position:absolute;left:-4px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.tl-item.next::before{background:var(--flame);box-shadow:0 0 10px var(--flame)}
+.tl-item.past{opacity:.5}
+.tl-item .d{font-size:12px;color:var(--mute)}
+.tl-item h3{font-family:var(--serif);font-weight:400;font-size:18px}
+
+.tabs2{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-top:20px}
+.tabs2 button{padding:10px 0;color:var(--mute);font-size:14px;border-bottom:1.5px solid transparent;margin-bottom:-1px}
+.tabs2 button.on{color:var(--white);border-color:var(--white)}
+
+/* ---------- vorsorge ---------- */
+.ring{display:flex;align-items:center;gap:18px;margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:24px}
+.ring svg{flex:none}
+.wish{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.wish p{font-size:13px;color:var(--mute)}
+.wish .val{font-size:13px;color:var(--soft);text-align:right;max-width:45%}
+.wish .val.empty{color:var(--flame)}
+.toggle{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.toggle.on{background:var(--white)}
+.toggle.on::after{transform:translateX(18px);background:#000}
+
+/* ---------- tab bar ---------- */
+.tabbar{flex:none;display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:10px 8px 26px;background:var(--black)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);width:72px}
+.tabbar button.on{color:var(--white)}
+.tabbar svg{width:22px;height:22px}
+.tabbar.hide{display:none}
+
+.toast{position:absolute;left:22px;right:22px;bottom:100px;background:var(--white);color:#000;padding:14px 18px;border-radius:16px;font-size:14px;font-weight:500;
+  z-index:30;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-size:13px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+
+  <main class="screen" id="screen">
+
+    <!-- WELCOME -->
+    <section class="view on" id="v-welcome">
+      <div class="welcome">
+        <div class="flame" aria-hidden="true"><i></i><b></b></div>
+        <h1>Danach</h1>
+        <p class="lede">Wir begleiten dich durch alles, was nach einem Tod zu tun ist. Und durch alles, was du vorher regeln möchtest.</p>
+        <div class="choices">
+          <button class="choice" data-mode="family">
+            <h3>Jemand ist verstorben</h3>
+            <p>Schritt für Schritt durch Formalitäten, Abschied und Nachlass.</p>
+          </button>
+          <button class="choice" data-mode="self">
+            <h3>Ich möchte vorsorgen</h3>
+            <p>Wünsche festhalten, Konten regeln, Nachrichten hinterlassen.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEPS (Angehörige) -->
+    <section class="view" id="v-steps">
+      <p class="small">Für Elisabeth Hofer</p>
+      <h2>Was jetzt zu tun ist</h2>
+      <div class="life" aria-label="Lebenslinie 1941 bis 2026">
+        <div class="years"><span>12. 3. 1941</span><span>28. 11. 2026</span></div>
+        <div class="bar"></div>
+        <p class="small">85 Jahre, Wien-Hietzing</p>
+      </div>
+
+      <div class="progress" id="progress"></div>
+      <p class="small" id="progressText"></p>
+
+      <div id="stepList"></div>
+
+      <div class="sec">
+        <div class="sec-head"><h2 style="font-size:22px">Digitaler Nachlass</h2><span class="small">5 Konten gefunden</span></div>
+        <p class="small" style="margin:-6px 0 14px">Elisabeth hat in ihrer Vorsorge festgelegt, was mit ihren Konten passiert. Du bestätigst nur noch.</p>
+        <div class="accounts" id="accounts"></div>
+      </div>
+    </section>
+
+    <!-- MARKETPLACE -->
+    <section class="view" id="v-shop">
+      <h2>Abschied gestalten</h2>
+      <p class="small">Über 1.400 geprüfte Anbieter in Österreich und weltweit</p>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5.5"/><path d="M11 11l4 4"/></svg>
+        Bestattungsart, Ort oder Anbieter
+      </div>
+      <div class="chips" id="cats"></div>
+
+      <button class="feature" data-open="sky" id="feature">
+        <div class="art" id="featureArt"></div>
+        <div class="txt">
+          <p class="small" style="color:var(--flame)">Ausgewählt</p>
+          <h2>Himmelsbestattung im Himalaya</h2>
+          <p>Der Körper wird den Geiern übergeben. Organisiert in Nepal, mit Begleitung für die Familie.</p>
+        </div>
+      </button>
+
+      <div class="sec">
+        <div class="sec-head"><h3>Bestattungsarten</h3><span class="small" id="count"></span></div>
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h3>Orte für die Trauerfeier</h3><span class="small">Wien &amp; Umgebung</span></div>
+        <div class="places" id="places"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h3>Rund um den Abschied</h3></div>
+        <div id="extras"></div>
+      </div>
+
+      <button class="make" id="makeOwn">
+        <h2>Ganz nach dir</h2>
+        <p>Nichts passt? Beschreib, wie der Abschied sein soll. Wir stellen Anbieter zusammen und prüfen, was rechtlich geht.</p>
+        <span class="btn ghost">Eigenen Abschied entwerfen</span>
+      </button>
+    </section>
+
+    <!-- AVATAR -->
+    <section class="view" id="v-avatar">
+      <div class="center">
+        <div class="portrait" aria-hidden="true"></div>
+        <h2>Elisabeth</h2>
+        <p class="ai-note">Ein KI-Avatar aus Elisabeths Briefen, Sprachnachrichten und Geschichten. Sie hat ihn 2024 selbst eingerichtet.</p>
+      </div>
+      <div class="tabs2" role="tablist">
+        <button class="on" data-sub="talk">Erinnern</button>
+        <button data-sub="later">Nachrichten für später</button>
+      </div>
+
+      <div id="sub-talk">
+        <div class="chat" id="chat">
+          <div class="msg her">Servus, mein Schatz. Ich weiß, das ist alles viel gerade. Magst du mir erzählen, wie es dir geht?</div>
+        </div>
+        <div class="prompts" id="prompts">
+          <button class="chip">Erzähl vom Sommer am Attersee</button>
+          <button class="chip">Wie geht dein Marillenknödel-Rezept?</button>
+          <button class="chip">Ich vermisse dich</button>
+        </div>
+        <form class="compose" id="compose">
+          <input id="input" placeholder="Schreib Elisabeth" autocomplete="off" aria-label="Nachricht">
+          <button aria-label="Senden"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button>
+        </form>
+      </div>
+
+      <div id="sub-later" hidden>
+        <p class="small" style="margin:20px 0 18px">Elisabeth hat 7 Nachrichten hinterlassen. Sie kommen zu dem Zeitpunkt, den sie gewählt hat.</p>
+        <div class="tl">
+          <div class="tl-item past"><p class="d">Zugestellt am 29. 11. 2026</p><h3>Für alle, am Tag danach</h3><p class="small">Video · 2:14</p></div>
+          <div class="tl-item next"><p class="d">24. 12. 2026</p><h3>Erstes Weihnachten ohne mich</h3><p class="small">Brief an die ganze Familie</p></div>
+          <div class="tl-item"><p class="d">12. 3. 2027</p><h3>Mein Geburtstag</h3><p class="small">Sprachnachricht für Lena</p></div>
+          <div class="tl-item"><p class="d">Wenn Jakob die Matura hat</p><h3>Ich bin so stolz</h3><p class="small">Video · wird freigegeben, wenn du es bestätigst</p></div>
+          <div class="tl-item"><p class="d">Bei Lenas Hochzeit</p><h3>Für den Tanz</h3><p class="small">Brief und ein Lied</p></div>
+          <div class="tl-item"><p class="d">28. 11. 2027</p><h3>Ein Jahr</h3><p class="small">Brief</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VORSORGE -->
+    <section class="view" id="v-self">
+      <h2>Meine Vorsorge</h2>
+      <p class="small">Alles, was deine Familie danach wissen muss.</p>
+      <div class="ring">
+        <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+          <circle cx="32" cy="32" r="28" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="176" stroke-dashoffset="70" transform="rotate(-90 32 32)" stroke-linecap="round"/>
+          <text x="32" y="37" text-anchor="middle" fill="#fff" font-family="Bodoni Moda" font-size="16">60%</text></svg>
+        <div><h3>Fast geschafft</h3><p class="small">Noch 3 Dinge offen. Etwa 15 Minuten.</p></div>
+      </div>
+
+      <div class="sec">
+        <h3 style="margin-bottom:4px">Mein Abschied</h3>
+        <button class="wish" data-goto="shop"><div><h3>Bestattungsart</h3><p>Was mit deinem Körper passiert</p></div><span class="val">Baum im Wienerwald</span></button>
+        <button class="wish" data-goto="shop"><div><h3>Ort der Feier</h3><p>Wo sich alle treffen</p></div><span class="val">Heuriger in Grinzing</span></button>
+        <button class="wish"><div><h3>Musik</h3><p>Was gespielt wird</p></div><span class="val">Fendrich, „I am from Austria“</span></button>
+        <button class="wish"><div><h3>Wer reden soll</h3><p>Trauerrede und Gäste</p></div><span class="val empty">Noch offen</span></button>
+        <button class="wish"><div><h3>Leichenschmaus</h3><p>Essen und Trinken danach</p></div><span class="val">Schnitzel, Grüner Veltliner</span></button>
+      </div>
+
+      <div class="sec">
+        <h3 style="margin-bottom:4px">Digitales</h3>
+        <button class="wish"><div><h3>Online-Konten</h3><p>Instagram, Google, Facebook, Netflix</p></div><span class="val">8 hinterlegt</span></button>
+        <button class="wish"><div><h3>Nachrichten für später</h3><p>Briefe, Videos, Sprachnachrichten</p></div><span class="val empty">Noch keine</span></button>
+        <div class="wish"><div><h3>Erinnerungs-Avatar erlauben</h3><p>Deine Familie darf nach deinem Tod mit einer KI sprechen, die aus deinen Texten und deiner Stimme lernt.</p></div><button class="toggle" id="avatarToggle" role="switch" aria-checked="false" aria-label="Erinnerungs-Avatar erlauben"></button></div>
+      </div>
+
+      <div class="sec">
+        <h3 style="margin-bottom:4px">Vertrauenspersonen</h3>
+        <div class="wish"><div><h3>Lena Hofer</h3><p>Tochter · bekommt Zugang im Todesfall</p></div><span class="val">Bestätigt</span></div>
+        <button class="wish"><div><h3>Zweite Person hinzufügen</h3><p>Falls Lena nicht erreichbar ist</p></div><span class="val empty">Noch offen</span></button>
+      </div>
+
+      <p class="small" style="margin-top:28px">Deine Wünsche ersetzen kein Testament. Für den Nachlass brauchst du weiterhin eine Notarin oder einen Notar.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar hide" id="tabbar" aria-label="Hauptnavigation"></nav>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div class="grab"></div><div class="body" id="sheetBody"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+/* ---------- tiny monochrome artworks (SVG) ---------- */
+const A = {
+  sky:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <path d="M0 170 L40 110 L70 140 L110 70 L150 130 L170 105 L200 140 L200 220 L0 220Z" fill="#1f1f1f"/>
+    <path d="M110 70 L125 92 L117 90 L110 98 L102 88 L96 92Z" fill="#fff" opacity=".8"/>
+    <g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M60 50 q8-7 16 0 q8-7 16 0"/><path d="M120 34 q5-4 10 0 q5-4 10 0"/><path d="M150 58 q4-3 8 0 q4-3 8 0"/><path d="M30 76 q3-2 6 0 q3-2 6 0"/></g>
+    <circle cx="160" cy="30" r="3" fill="#e9b872"/></svg>`,
+  tree:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    ${Array.from({length:9},(_,i)=>`<line x1="${15+i*22}" y1="0" x2="${15+i*22}" y2="220" stroke="#fff" stroke-opacity="${.08+(i%3)*.06}" stroke-width="${2+(i%4)}"/>`).join('')}
+    <line x1="100" y1="60" x2="100" y2="220" stroke="#fff" stroke-width="5"/><circle cx="100" cy="190" r="4" fill="#e9b872"/></svg>`,
+  danube:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    ${Array.from({length:12},(_,i)=>`<path d="M0 ${90+i*11} q50 ${-6+i%3*3} 100 0 t100 0" fill="none" stroke="#fff" stroke-opacity="${.1+i*.05}" />`).join('')}
+    <circle cx="100" cy="60" r="18" fill="none" stroke="#fff" stroke-opacity=".5"/><circle cx="100" cy="128" r="4" fill="#e9b872"/></svg>`,
+  diamond:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <g fill="none" stroke="#fff" stroke-width="1.2"><path d="M70 85 L130 85 L150 105 L100 160 L50 105Z"/><path d="M50 105 L150 105 M70 85 L85 105 L100 160 L115 105 L130 85 M85 105 L100 85 L115 105"/></g>
+    <circle cx="140" cy="70" r="2.5" fill="#e9b872"/></svg>`,
+  compost:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    ${Array.from({length:60},(_,i)=>`<circle cx="${(i*37)%200}" cy="${120+(i*53)%100}" r="${1+(i%3)}" fill="#fff" opacity="${.15+(i%5)*.1}"/>`).join('')}
+    <path d="M100 120 V70 M100 90 q-14-4-18-18 q14 2 18 18 M100 80 q12-2 16-14 q-12 0-16 14" stroke="#fff" fill="none" stroke-width="1.4"/><circle cx="100" cy="120" r="3" fill="#e9b872"/></svg>`,
+  space:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#000"/>
+    ${Array.from({length:50},(_,i)=>`<circle cx="${(i*71)%200}" cy="${(i*43)%220}" r="${i%7?0.6:1.3}" fill="#fff" opacity="${.3+(i%4)*.18}"/>`).join('')}
+    <circle cx="100" cy="250" r="110" fill="none" stroke="#fff" stroke-opacity=".6"/><path d="M60 170 Q100 60 150 40" fill="none" stroke="#fff" stroke-dasharray="2 4"/><circle cx="150" cy="40" r="3" fill="#e9b872"/></svg>`,
+  firework:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <g stroke="#fff" stroke-linecap="round">${Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2,r1=14,r2=48+(i%3)*10;return `<line x1="${100+Math.cos(a)*r1}" y1="${90+Math.sin(a)*r1}" x2="${100+Math.cos(a)*r2}" y2="${90+Math.sin(a)*r2}" stroke-opacity="${.3+(i%3)*.25}"/>`}).join('')}</g>
+    <line x1="100" y1="220" x2="100" y2="150" stroke="#fff" stroke-opacity=".3" stroke-dasharray="2 3"/><circle cx="100" cy="90" r="4" fill="#e9b872"/></svg>`,
+  vinyl:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    ${Array.from({length:14},(_,i)=>`<circle cx="100" cy="110" r="${20+i*5}" fill="none" stroke="#fff" stroke-opacity="${.08+(i%3)*.06}"/>`).join('')}
+    <circle cx="100" cy="110" r="16" fill="#fff"/><circle cx="100" cy="110" r="3" fill="#e9b872"/></svg>`,
+  reef:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <g fill="none" stroke="#fff" stroke-width="1.3" stroke-opacity=".8"><path d="M100 200 V140 M100 160 q-20-10-24-36 M100 150 q18-8 22-34 M76 124 q-8-6-6-18 M122 116 q6-8 2-18"/>
+    <path d="M40 200 q0-30 14-40 M160 200 q0-24-12-36"/></g>
+    ${Array.from({length:10},(_,i)=>`<circle cx="${30+i*15}" cy="${30+(i*29)%70}" r="2" fill="none" stroke="#fff" stroke-opacity=".4"/>`).join('')}
+    <circle cx="100" cy="200" r="4" fill="#e9b872"/></svg>`,
+  alm:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <path d="M0 120 L60 60 L95 95 L135 45 L200 110 V220 H0Z" fill="#1c1c1c"/><path d="M0 160 Q100 130 200 165 V220 H0Z" fill="#2a2a2a"/>
+    ${Array.from({length:30},(_,i)=>`<circle cx="${(i*41)%200}" cy="${170+(i*17)%45}" r="1" fill="#fff" opacity=".7"/>`).join('')}<circle cx="150" cy="40" r="3" fill="#e9b872"/></svg>`,
+  glass:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <circle cx="100" cy="110" r="46" fill="none" stroke="#fff" stroke-opacity=".9"/><path d="M70 120 q30-40 60-10 q-20 30-60 10" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-opacity=".4"/>
+    <circle cx="86" cy="94" r="8" fill="#fff" fill-opacity=".2"/><circle cx="112" cy="122" r="3" fill="#e9b872"/></svg>`,
+  classic:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <path d="M60 200 V120 a40 40 0 0 1 80 0 V200" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M100 120 v40 M86 135 h28" stroke="#fff" stroke-width="1.4"/>
+    <line x1="20" y1="200" x2="180" y2="200" stroke="#fff" stroke-opacity=".4"/><circle cx="100" cy="190" r="3" fill="#e9b872"/></svg>`,
+  balloon:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <ellipse cx="100" cy="80" rx="30" ry="36" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M100 116 q-6 30 4 60 q-8 20 0 40" fill="none" stroke="#fff" stroke-opacity=".4"/>
+    <circle cx="100" cy="80" r="3" fill="#e9b872"/></svg>`,
+  tattoo:`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="200" height="220" fill="#0d0d0d"/>
+    <path d="M60 220 q-6-80 20-130 q20-30 40 0 q26 50 20 130" fill="#1c1c1c" stroke="#fff" stroke-opacity=".3"/>
+    <path d="M90 140 l10-14 l10 14 l-10 14z" fill="none" stroke="#fff" stroke-width="1.3"/><circle cx="100" cy="140" r="2.5" fill="#e9b872"/></svg>`,
+  place:(seed)=>`<svg viewBox="0 0 220 150" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="220" height="150" fill="#0d0d0d"/>
+    ${seed===0?`<path d="M0 100 L70 40 L120 80 L160 50 L220 90 V150 H0Z" fill="#1d1d1d"/><path d="M90 120 L110 100 L130 120 V140 H90Z" fill="none" stroke="#fff"/>`:''}
+    ${seed===1?Array.from({length:7},(_,i)=>`<path d="M${i*34} 150 q10-60 16-100" stroke="#fff" stroke-opacity=".3" fill="none"/><circle cx="${i*34+16}" cy="${60+i%2*8}" r="5" fill="none" stroke="#fff" stroke-opacity=".5"/>`).join(''):''}
+    ${seed===2?`<line x1="0" y1="90" x2="220" y2="90" stroke="#fff" stroke-opacity=".6"/>${Array.from({length:6},(_,i)=>`<path d="M0 ${100+i*8} q55 -3 110 0 t110 0" fill="none" stroke="#fff" stroke-opacity="${.1+i*.06}"/>`).join('')}<path d="M40 90 L60 50 L80 90" fill="none" stroke="#fff" stroke-opacity=".5"/>`:''}
+    ${seed===3?Array.from({length:8},(_,i)=>`<rect x="${10+i*26}" y="${150-(30+(i*37)%80)}" width="20" height="${30+(i*37)%80}" fill="none" stroke="#fff" stroke-opacity=".35"/>`).join('')+`<line x1="0" y1="70" x2="220" y2="70" stroke="#fff" stroke-dasharray="2 4" stroke-opacity=".6"/>`:''}
+    <circle cx="190" cy="26" r="3" fill="#e9b872"/></svg>`
+};
+
+/* ---------- data ---------- */
+const CATS=['Alle','Natur','Wasser & Luft','Verwandlung','Klassisch','Ausland'];
+const OPTIONS=[
+  {id:'sky',art:'sky',name:'Himmelsbestattung im Himalaya',cat:['Ausland','Natur'],price:'ab € 9.800',legal:'abroad',legalT:'Über Nepal',
+   desc:'Nach tibetischer Tradition wird der Körper auf einem Berg den Geiern übergeben. Ein Kreislauf ohne Grab. Wir organisieren Überführung, Genehmigungen und die Reise für bis zu sechs Angehörige.',dur:'10 bis 14 Tage',where:'Mustang, Nepal'},
+  {id:'tree',art:'tree',name:'Baum im Wienerwald',cat:['Natur'],price:'ab € 2.400',legal:'ok',legalT:'In Österreich möglich',desc:'Die Urne aus Maisstärke wird an den Wurzeln einer Buche beigesetzt. Ein kleines Schild, kein Grabpflegen.',dur:'1 Tag',where:'Wienerwald, NÖ'},
+  {id:'alm',art:'alm',name:'Asche über der Almwiese',cat:['Natur','Ausland'],price:'ab € 1.900',legal:'abroad',legalT:'Über die Schweiz',desc:'Streuung auf einer Bergwiese. In Österreich nur eingeschränkt erlaubt, darum über einen Partner in Graubünden.',dur:'1 Tag',where:'Graubünden, CH'},
+  {id:'danube',art:'danube',name:'Donaubestattung',cat:['Wasser & Luft'],price:'ab € 1.600',legal:'ok',legalT:'In Österreich möglich',desc:'Eine wasserlösliche Urne wird vom Schiff in der Donau beigesetzt, mit Blumen und Musik an Bord.',dur:'3 Stunden',where:'Wien bis Wachau'},
+  {id:'balloon',art:'balloon',name:'Ballonbestattung',cat:['Wasser & Luft','Ausland'],price:'ab € 3.200',legal:'abroad',legalT:'Über Tschechien',desc:'Die Asche wird aus einem Heißluftballon bei Sonnenaufgang verstreut. Platz für vier Personen im Korb.',dur:'Halber Tag',where:'Südmähren, CZ'},
+  {id:'firework',art:'firework',name:'Feuerwerk mit Asche',cat:['Wasser & Luft','Ausland'],price:'ab € 4.500',legal:'abroad',legalT:'Über Ungarn',desc:'Ein Teil der Asche wird in ein Feuerwerk gefüllt. Für alle, die mit einem Knall gehen möchten.',dur:'1 Abend',where:'Neusiedler See, HU-Seite'},
+  {id:'space',art:'space',name:'Ins All',cat:['Wasser & Luft','Ausland'],price:'ab € 3.900',legal:'abroad',legalT:'Über die USA',desc:'Ein Gramm Asche fliegt in einer Kapsel in den Orbit oder zum Mond. Ihr seht den Start live.',dur:'Startfenster 2027',where:'Texas, USA'},
+  {id:'reef',art:'reef',name:'Teil eines Korallenriffs',cat:['Wasser & Luft','Verwandlung','Ausland'],price:'ab € 5.200',legal:'abroad',legalT:'Über Florida',desc:'Die Asche wird in einen Riffstein gegossen, auf dem neue Korallen wachsen. Taucher können ihn besuchen.',dur:'Ab 3 Monate',where:'Florida Keys, USA'},
+  {id:'diamond',art:'diamond',name:'Diamant aus Asche',cat:['Verwandlung'],price:'ab € 4.800',legal:'ok',legalT:'In Österreich möglich',desc:'Aus dem Kohlenstoff der Asche entsteht ein echter Diamant. Als Ring, Anhänger oder einfach zum Halten.',dur:'6 bis 8 Monate',where:'Labor in der Schweiz'},
+  {id:'compost',art:'compost',name:'Reerdigung',cat:['Verwandlung','Natur','Ausland'],price:'ab € 3.400',legal:'soon',legalT:'Über Deutschland',desc:'Der Körper wird in 40 Tagen zu Erde. Die Erde kommt in einen Garten oder Wald. In Österreich noch nicht zugelassen.',dur:'40 Tage',where:'Schleswig-Holstein, DE'},
+  {id:'vinyl',art:'vinyl',name:'Asche in einer Schallplatte',cat:['Verwandlung'],price:'ab € 2.900',legal:'ok',legalT:'In Österreich möglich',desc:'Asche wird ins Vinyl gepresst, mit der Lieblingsmusik oder eurer eigenen Aufnahme.',dur:'3 Monate',where:'Presswerk in Wien'},
+  {id:'glass',art:'glass',name:'Glaskugel aus Asche',cat:['Verwandlung'],price:'ab € 890',legal:'ok',legalT:'In Österreich möglich',desc:'Glasbläser schließen eine kleine Menge Asche in Glas ein. Gut, wenn mehrere Angehörige etwas behalten möchten.',dur:'4 Wochen',where:'Kramsach, Tirol'},
+  {id:'tattoo',art:'tattoo',name:'Tattoo mit Asche',cat:['Verwandlung'],price:'ab € 350',legal:'ok',legalT:'In Österreich möglich',desc:'Eine winzige Menge Asche wird steril der Tattoo-Farbe beigemischt.',dur:'1 Termin',where:'Studios in ganz Österreich'},
+  {id:'classic',art:'classic',name:'Ehrengrab-Stil am Zentralfriedhof',cat:['Klassisch'],price:'ab € 6.500',legal:'ok',legalT:'In Österreich möglich',desc:'Die schöne Wiener Leich’: Sarg, Aufbahrung, Fiaker, Blasmusik. Ganz traditionell oder mit eigenen Details.',dur:'1 Tag',where:'Wien-Simmering'},
+];
+const PLACES=[
+  {name:'Almhütte am Schneeberg',r:'4,9',n:38,p:'€ 690 / Tag',seed:0},
+  {name:'Heuriger in Grinzing',r:'4,8',n:112,p:'ab € 28 p. P.',seed:1},
+  {name:'Seeufer am Attersee',r:'5,0',n:21,p:'€ 450 / Tag',seed:2},
+  {name:'Dachterrasse im 7. Bezirk',r:'4,7',n:44,p:'€ 1.200 / Abend',seed:3},
+];
+const EXTRAS=[
+  ['Trauerredner:innen','212 in deiner Nähe · ab € 280'],
+  ['Musik live','Streichquartett, Blasmusik, Wienerlied · ab € 350'],
+  ['Leichenschmaus','Kaffeehaus, Wirtshaus, Catering · ab € 22 p. P.'],
+  ['Partezettel & Einladungen','Druck und digital · ab € 90'],
+  ['Floristik','Kranz, Gesteck, Wildblumen · ab € 120'],
+  ['Fotografie & Livestream','Für alle, die nicht kommen können · ab € 240'],
+];
+const PROVIDERS=[
+  {i:'A',n:'Abschied Wien',r:'4,9 (214)',p:'€ 2.390',s:'Antwortet in ca. 10 Min.'},
+  {i:'W',n:'Wurzelwerk Bestattung',r:'4,8 (96)',p:'€ 2.540',s:'Spezialisiert auf Naturbestattung'},
+  {i:'S',n:'Stille Reise',r:'4,7 (61)',p:'€ 2.880',s:'Inkl. Überführung aus dem Ausland'},
+];
+const STEPS=[
+  {ph:'In den ersten 48 Stunden',items:[
+    {t:'Totenbeschau veranlassen',p:'Die Ärztin oder der Arzt stellt den Tod fest. Ist erledigt.',w:'Erledigt',d:1},
+    {t:'Bestattung beauftragen',p:'Holt Elisabeth ab und übernimmt viele Behördenwege.',w:'Erledigt',d:1},
+    {t:'Sterbeurkunde beantragen',p:'Beim Standesamt Hietzing. Die Bestattung kann das für dich machen.',w:'Heute',u:1},
+    {t:'Arbeitgeber und Pensionsversicherung informieren',p:'Die PVA stellt die Pension ein. Witwenpension beantragen.',w:'Bis 1. 12.',u:1},
+  ]},
+  {ph:'In den ersten zwei Wochen',items:[
+    {t:'Abschied gestalten',p:'Elisabeth wünscht sich einen Baum im Wienerwald.',w:'Diese Woche',go:'shop'},
+    {t:'Verlassenschaftsverfahren',p:'Das Bezirksgericht schickt eine Notarin als Gerichtskommissärin. Termin wird dir zugeschickt.',w:'Ca. 2 Wochen'},
+    {t:'Bank und Versicherungen melden',p:'Erste Bank, Wiener Städtische, Haushaltsversicherung.',w:'Bis 12. 12.'},
+  ]},
+  {ph:'In den nächsten Monaten',items:[
+    {t:'Verträge kündigen',p:'Wiener Linien Jahreskarte, Handy, Wien Energie, Zeitungsabo.',w:'Bis Februar'},
+    {t:'Wohnung',p:'Mietvertrag Gemeindebau, Eintrittsrecht prüfen.',w:'Bis März'},
+  ]},
+];
+const ACC=[
+  {i:'In',n:'Instagram',w:'Gedenkzustand'},
+  {i:'f',n:'Facebook',w:'Gedenkzustand'},
+  {i:'G',n:'Google & Fotos',w:'An Lena übergeben'},
+  {i:'N',n:'Netflix',w:'Löschen'},
+  {i:'W',n:'WhatsApp',w:'Löschen'},
+];
+
+/* ---------- state & helpers ---------- */
+const $=s=>document.querySelector(s);
+let mode=null, cat='Alle';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+const TABS={
+  family:[['steps','Schritte','<path d="M5 6h14M5 12h14M5 18h9"/>'],['shop','Gestalten','<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/>'],['avatar','Erinnern','<path d="M12 3c2 3 4 4.5 4 8a4 4 0 0 1-8 0c0-3.5 2-5 4-8z"/><path d="M12 15v6"/>'],['self','Vorsorge','<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/>']],
+};
+TABS.self=[TABS.family[3],TABS.family[1],TABS.family[2]];
+
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
+  $('#screen').scrollTop=0;
+}
+function renderTabs(){
+  const tb=$('#tabbar');tb.classList.remove('hide');
+  tb.innerHTML=TABS[mode].map(([id,l,ic])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">${ic}</svg>${l}</button>`).join('');
+  tb.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+}
+
+/* ---------- steps ---------- */
+function renderSteps(){
+  const all=STEPS.flatMap(s=>s.items), done=all.filter(i=>i.d).length;
+  $('#progress').innerHTML=all.map(i=>`<span class="${i.d?'d':''}"></span>`).join('');
+  $('#progressText').textContent=`${done} von ${all.length} erledigt`;
+  $('#stepList').innerHTML=STEPS.map((s,si)=>`<p class="phase">${s.ph}</p>`+s.items.map((i,ii)=>`
+    <button class="step ${i.d?'done':''}" data-s="${si}-${ii}"><span class="tick"></span>
+      <span><h3>${i.t}</h3><p>${i.p}</p></span><span class="when ${i.u&&!i.d?'urgent':''}">${i.d?'':i.w}</span></button>`).join('')).join('');
+  document.querySelectorAll('.step').forEach(b=>b.onclick=()=>{
+    const [a,c]=b.dataset.s.split('-').map(Number), it=STEPS[a].items[c];
+    if(it.go&&!it.d){show(it.go);return}
+    it.d=!it.d; renderSteps(); if(it.d) toast(`„${it.t}“ erledigt`);
+  });
+}
+function renderAccounts(){
+  const opts=['Gedenkzustand','An Lena übergeben','Löschen'];
+  $('#accounts').innerHTML=ACC.map((a,k)=>`<div class="acc"><span class="ic">${a.i}</span><div class="t"><h3>${a.n}</h3><p>Elisabeths Wunsch: ${a.w}</p></div>
+    <button class="chip" data-acc="${k}">Bestätigen</button></div>`).join('');
+  document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{b.textContent='Beantragt';b.classList.add('on');b.disabled=true;toast(`${ACC[b.dataset.acc].n}: Antrag gesendet`)});
+}
+
+/* ---------- marketplace ---------- */
+const legalBadge=o=>`<span class="legal ${o.legal==='abroad'?'abroad':o.legal==='soon'?'soon':''}">${o.legalT}</span>`;
+function renderShop(){
+  $('#cats').innerHTML=CATS.map(c=>`<button class="chip ${c===cat?'on':''}">${c}</button>`).join('');
+  $('#cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.textContent;renderShop()});
+  const list=OPTIONS.filter(o=>cat==='Alle'||o.cat.includes(cat)).filter(o=>o.id!=='sky'||cat!=='Alle');
+  $('#count').textContent=`${list.length} Möglichkeiten`;
+  $('#feature').style.display=cat==='Alle'?'':'none';
+  $('#grid').innerHTML=list.map(o=>`<button class="card" data-open="${o.id}"><div class="art">${A[o.art]}</div><h3>${o.name}</h3><p>${o.price}</p>${legalBadge(o)}</button>`).join('');
+  bindOpen();
+}
+function renderPlaces(){
+  $('#places').innerHTML=PLACES.map(p=>`<button class="place" data-place="${p.name}"><div class="art">${A.place(p.seed)}</div><h3>${p.name}</h3><p class="rating">★ ${p.r} · ${p.n} Feiern</p><p class="small">${p.p}</p></button>`).join('');
+  document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>toast(`Anfrage an „${b.dataset.place}“ gesendet`));
+  $('#extras').innerHTML=EXTRAS.map(([t,s])=>`<button class="wish"><div><h3>${t}</h3><p>${s}</p></div><span class="val">›</span></button>`).join('');
+}
+function bindOpen(){document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openOption(b.dataset.open))}
+
+function openSheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#sheetBody').scrollTop=0}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+function openOption(id){
+  const o=OPTIONS.find(x=>x.id===id);
+  openSheet(`<div class="hero-art">${A[o.art]}</div>
+    <h2>${o.name}</h2>${legalBadge(o)}
+    <p style="color:var(--soft);margin-top:12px">${o.desc}</p>
+    <div class="facts"><div><span>Preis</span>${o.price}</div><div><span>Dauer</span>${o.dur}</div><div><span>Wo</span>${o.where}</div><div><span>Abholung</span>Ganz Österreich</div></div>
+    <h3 style="margin-top:6px">Anbieter wählen</h3>
+    <div id="provs">${PROVIDERS.map((p,k)=>`<button class="provider ${k===0?'sel':''}" data-k="${k}"><span class="radio"></span><span class="av">${p.i}</span><span class="t"><h3>${p.n}</h3><p>★ ${p.r} · ${p.s}</p></span><span class="pr">${p.p}<span>Fixpreis</span></span></button>`).join('')}</div>
+    <p class="small" style="margin:14px 0 18px">Unverbindlich. Der Anbieter meldet sich innerhalb einer Stunde, auch am Wochenende.</p>
+    <button class="btn" id="req">Anfrage senden</button>
+    ${mode==='self'?'<button class="btn ghost" id="wish" style="margin-top:10px">Als meinen Wunsch speichern</button>':''}`);
+  document.querySelectorAll('#provs .provider').forEach(b=>b.onclick=()=>{document.querySelectorAll('#provs .provider').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});
+  $('#req').onclick=()=>{const n=PROVIDERS[$('#provs .sel').dataset.k].n;closeSheet();toast(`Anfrage an ${n} gesendet`)};
+  const w=$('#wish'); if(w) w.onclick=()=>{closeSheet();toast('Als deinen Wunsch gespeichert')};
+}
+$('#makeOwn').onclick=()=>openSheet(`<h2>Ganz nach dir</h2>
+  <p class="small" style="margin-bottom:18px">Beschreib es mit deinen Worten. Wir melden uns mit einem Vorschlag und sagen dir ehrlich, was in Österreich erlaubt ist.</p>
+  <label class="small" for="own">Wie soll der Abschied sein?</label>
+  <textarea id="own" rows="5" style="width:100%;margin:8px 0 16px;background:none;border:1px solid var(--line);border-radius:16px;padding:14px;color:#fff;font:inherit;font-size:14px;resize:none">Mit dem Boot über den Attersee, alle in Tracht, danach Kaiserschmarrn für 60 Leute und die Asche bei unserer Badestelle.</textarea>
+  <div class="chips" style="margin-bottom:18px"><span class="chip on">Bis € 5.000</span><span class="chip">60 Gäste</span><span class="chip">Oberösterreich</span></div>
+  <button class="btn" id="ownSend">Vorschlag anfordern</button>`)
+  ||($('#ownSend').onclick=()=>{closeSheet();toast('Vorschlag angefordert')});
+
+/* ---------- avatar ---------- */
+const REPLIES={
+  'attersee':'Ach, der Attersee. Weißt du noch, wie der Opa jeden Morgen um sechs ins kalte Wasser ist und wir am Steg gelacht haben? Du warst so klein und wolltest unbedingt mit.',
+  'marillen':'Topfenteig, nicht Kartoffelteig, das ist das Geheimnis. Und die Marille mit einem Stück Würfelzucker füllen. Brösel in viel Butter rösten. Viel, hörst du?',
+  'vermisse':'Ich weiß, Schatz. Ich hab dir das so oft gesagt und sag es noch einmal: Du musst nicht stark sein. Geh heute ein bisschen spazieren, ja? Für mich.',
+};
+function reply(text){
+  const t=text.toLowerCase();
+  const k=Object.keys(REPLIES).find(x=>t.includes(x));
+  return k?REPLIES[k]:'Erzähl mir mehr. Ich hör dir zu, so wie früher in der Küche.';
+}
+function send(text){
+  if(!text.trim())return;
+  const chat=$('#chat');
+  chat.insertAdjacentHTML('beforeend',`<div class="msg me"></div>`);chat.lastElementChild.textContent=text;
+  chat.insertAdjacentHTML('beforeend',`<div class="msg her typing" id="typ"><i></i><i></i><i></i></div>`);
+  $('#screen').scrollTop=1e5;
+  setTimeout(()=>{$('#typ').remove();chat.insertAdjacentHTML('beforeend',`<div class="msg her">${reply(text)}</div>`);$('#screen').scrollTop=1e5},1300);
+}
+$('#compose').onsubmit=e=>{e.preventDefault();send($('#input').value);$('#input').value=''};
+document.querySelectorAll('#prompts .chip').forEach(b=>b.onclick=()=>send(b.textContent));
+document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-sub]').forEach(x=>x.classList.toggle('on',x===b));
+  $('#sub-talk').hidden=b.dataset.sub!=='talk';$('#sub-later').hidden=b.dataset.sub!=='later';
+});
+
+/* ---------- vorsorge ---------- */
+$('#avatarToggle').onclick=e=>{const on=e.currentTarget.classList.toggle('on');e.currentTarget.setAttribute('aria-checked',on);toast(on?'Erinnerungs-Avatar erlaubt':'Erinnerungs-Avatar nicht erlaubt')};
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>show(b.dataset.goto));
+
+/* ---------- start ---------- */
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode; renderTabs(); show(mode==='family'?'steps':'self');
+});
+$('#featureArt').innerHTML=A.sky;
+renderSteps();renderAccounts();renderShop();renderPlaces();
+</script>
+</body>
+</html>

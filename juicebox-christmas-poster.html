@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Juicebox Merry Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&family=Poppins:wght@800&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink: #cfd6db; --bg: #000; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); overflow: hidden; }
+  body { display: grid; place-items: center; font-family: "Inter", system-ui, sans-serif; }
+
+  .poster {
+    position: relative;
+    aspect-ratio: 830 / 1042;
+    height: min(100vh, calc(100vw * 1042 / 830));
+    container-type: inline-size;
+    background: #0b0b0b;
+    overflow: hidden;
+    user-select: none;
+  }
+  canvas#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  canvas#gl.dragging { cursor: grabbing; }
+
+  .label {
+    position: absolute;
+    color: var(--ink);
+    font-size: 1.12cqw;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: .85;
+  }
+  .v { transform: translate(-50%, -50%) rotate(-90deg); }
+  .h { transform: translate(-50%, -50%); }
+
+  .logo {
+    position: absolute; left: 50.6%; top: 6.05%;
+    transform: translate(-50%, -50%);
+    font-family: "Poppins", system-ui, sans-serif; font-weight: 800;
+    font-size: 4.1cqw; line-height: 1; letter-spacing: -0.035em;
+    color: #fff; pointer-events: none;
+  }
+  .hint {
+    position: absolute; left: 50%; bottom: 5.2%; transform: translateX(-50%);
+    color: var(--ink); font-size: 1cqw; opacity: 0; transition: opacity .6s;
+    pointer-events: none; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .loading .hint { opacity: 0; }
+</style>
+</head>
+<body>
+<div class="poster loading" id="poster">
+  <canvas id="gl"></canvas>
+
+  <div class="logo">juicebox</div>
+
+  <!-- left column -->
+  <div class="label v" style="left:4.6%; top:9.4%">Season’s Greetings</div>
+  <div class="label v" style="left:4.6%; top:51.8%">Juicebox Perth</div>
+  <div class="label v" style="left:4.6%; top:93.4%">Juicebox™</div>
+
+  <!-- right column -->
+  <div class="label v" style="left:96.4%; top:7.3%">25 / 12 / 2026</div>
+  <div class="label v" style="left:96.4%; top:44%">Merry Christmas & Happy New Year</div>
+  <div class="label v" style="left:96.4%; top:87.6%">Perth — Western Australia</div>
+
+  <!-- bottom -->
+  <div class="label h" style="left:50.6%; top:97.4%">JB™ — 025</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const poster = document.getElementById('poster');
+const canvas = document.getElementById('gl');
+
+// Poster reference size (all coordinates below are in these units)
+const PW = 830, PH = 1042;
+const S = 2; // texture supersampling
+
+/* ------------------------------------------------------------------ */
+/*  1. Poster typography -> canvas texture (so the glass refracts it) */
+/* ------------------------------------------------------------------ */
+const LINES = [
+  ['MERRY CHRISTMAS',       130, 118, 708, 215],
+  ['FROM ALL OF US',        158, 222, 692, 320],
+  ['AT JUICEBOX™',          172, 326, 678, 425],
+  ['©2026—JB™',             183, 432, 662, 530],
+  ['HAPPY HOLIDAYS',        143, 537, 700, 635],
+  ['SEE YOU IN 2027',        98, 641, 745, 740],
+  ['STAY JUICY (PERTH)',     76, 745, 765, 842],
+  ['CHEERS — [25/12]',      135, 850, 705, 945],
+];
+
+function rand(seed) { // deterministic PRNG so the texture is stable
+  let s = seed >>> 0;
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+}
+
+function blotchCanvas(w, h, r) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); const img = x.createImageData(w, h);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = r() * 255; img.data[i] = img.data[i+1] = img.data[i+2] = 255; img.data[i+3] = v;
+  }
+  x.putImageData(img, 0, 0); return c;
+}
+
+async function buildPosterTexture() {
+  await document.fonts.load('200px Anton');
+  const W = PW * S, H = PH * S;
+  const r = rand(26);
+
+  // --- background: deep black, grain, fibres, faint top glow
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+  const g = bg.getContext('2d');
+  g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W*0.5, H*0.08, 0, W*0.5, H*0.15, W*0.9);
+  glow.addColorStop(0, 'rgba(70,70,72,0.55)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  // fibres / scratches
+  g.lineCap = 'round';
+  for (let i = 0; i < 2600; i++) {
+    const x = r()*W, y = r()*H, l = 4 + r()*26*S, a = r()*Math.PI*2;
+    g.strokeStyle = `rgba(${150+r()*60},${150+r()*60},${155+r()*60},${0.03 + r()*0.06})`;
+    g.lineWidth = 0.5 + r()*1.2;
+    g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a+0.6)*l*0.5, y + Math.sin(a+0.6)*l*0.5, x + Math.cos(a)*l, y + Math.sin(a)*l);
+    g.stroke();
+  }
+  // grain
+  let img = g.getImageData(0, 0, W, H);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (r() - 0.5) * 22;
+    img.data[i] += n; img.data[i+1] += n; img.data[i+2] += n;
+  }
+  g.putImageData(img, 0, 0);
+
+  // --- text mask
+  const tm = document.createElement('canvas'); tm.width = W; tm.height = H;
+  const t = tm.getContext('2d');
+  t.fillStyle = '#fff';
+  t.font = '400 200px Anton, Impact, sans-serif';
+  t.textBaseline = 'alphabetic';
+  const capH = t.measureText('H').actualBoundingBoxAscent;
+  for (const [txt, x0, y0, x1, y1] of LINES) {
+    const m = t.measureText(txt);
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const sx = ((x1 - x0) * S) / w;
+    const sy = ((y1 - y0) * S) / capH;
+    t.save();
+    t.translate(x0 * S, y1 * S);
+    t.scale(sx, sy);
+    t.fillText(txt, m.actualBoundingBoxLeft, 0);
+    t.restore();
+  }
+
+  // --- ink colour: pale grey-white, mottled with cold blue (bluer toward the bottom)
+  const ink = document.createElement('canvas'); ink.width = W; ink.height = H;
+  const k = ink.getContext('2d');
+  const lg = k.createLinearGradient(0, 0, 0, H);
+  lg.addColorStop(0.0, '#d5dbdf'); lg.addColorStop(0.55, '#ccd5dc'); lg.addColorStop(1.0, '#b3c4d3');
+  k.fillStyle = lg; k.fillRect(0, 0, W, H);
+  // blue blotches
+  k.globalCompositeOperation = 'multiply';
+  k.imageSmoothingEnabled = true;
+  const blot = blotchCanvas(90, 112, r);
+  k.globalAlpha = 0.55;
+  k.filter = 'blur(6px)';
+  k.drawImage(blot, 0, 0, W, H);
+  k.filter = 'none';
+  k.globalAlpha = 1;
+  k.globalCompositeOperation = 'source-atop';
+  k.fillStyle = 'rgba(120,160,200,0.18)';
+  k.fillRect(0, H*0.55, W, H*0.45);
+  // rebuild a lighter base where multiply darkened too much
+  k.globalCompositeOperation = 'screen';
+  k.globalAlpha = 0.35;
+  k.drawImage(blotchCanvas(220, 276, r), 0, 0, W, H);
+  k.globalAlpha = 1;
+  k.globalCompositeOperation = 'source-over';
+  // clip to text
+  k.globalCompositeOperation = 'destination-in';
+  k.drawImage(tm, 0, 0);
+  k.globalCompositeOperation = 'source-over';
+
+  // --- distress: specks, pits and worn grain
+  img = k.getImageData(0, 0, W, H);
+  const d = img.data;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (d[i+3] === 0) continue;
+      const n = r();
+      let a = 1;
+      if (n < 0.035) a = 0.25 + n * 10;     // fine pits
+      else a = 0.82 + n * 0.18;             // grain
+      const shade = 0.86 + r() * 0.14;
+      d[i] *= shade; d[i+1] *= shade; d[i+2] *= shade;
+      d[i+3] *= a;
+    }
+  }
+  k.putImageData(img, 0, 0);
+  // soft worn patches (blurred, not blocky)
+  k.globalCompositeOperation = 'destination-out';
+  k.filter = 'blur(10px)';
+  k.globalAlpha = 0.35;
+  k.drawImage(blotchCanvas(260, 326, r), 0, 0, W, H);
+  k.filter = 'blur(2px)';
+  k.globalAlpha = 0.18;
+  k.drawImage(blotchCanvas(700, 880, r), 0, 0, W, H);
+  k.filter = 'none';
+  k.globalAlpha = 1;
+  // larger dark specks
+  k.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 3500; i++) {
+    k.fillStyle = `rgba(0,0,0,${0.25 + r()*0.5})`;
+    const s = (0.4 + r()*r()*1.4) * S;
+    k.beginPath(); k.arc(r()*W, r()*H, s, 0, Math.PI*2); k.fill();
+  }
+  k.globalCompositeOperation = 'source-over';
+
+  g.drawImage(ink, 0, 0);
+
+  const tex = new THREE.CanvasTexture(bg);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/* ------------------------------------------------------------------ */
+/*  2. Three.js scene                                                 */
+/* ------------------------------------------------------------------ */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.setClearColor(0x0a0a0a);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+
+// World units: 1 unit = 100 poster px
+const WW = PW / 100, WH = PH / 100;
+const FOV = 24;
+const camera = new THREE.PerspectiveCamera(FOV, WW / WH, 0.1, 200);
+camera.position.set(0, 0, (WH / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+
+const posterTex = await buildPosterTexture();
+const plane = new THREE.Mesh(
+  new THREE.PlaneGeometry(WW, WH),
+  new THREE.MeshBasicMaterial({ map: posterTex, toneMapped: false })
+);
+scene.add(plane);
+
+// lights for crisp specular streaks on the glass edges
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-4, 6, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbcd6ff, 1.6); rim.position.set(5, -3, 4); scene.add(rim);
+
+const glass = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  metalness: 0,
+  roughness: 0.03,
+  transmission: 1,
+  thickness: 0.45,
+  ior: 1.5,
+  dispersion: 5,
+  iridescence: 0.85,
+  iridescenceIOR: 1.35,
+  iridescenceThicknessRange: [120, 520],
+  clearcoat: 1,
+  clearcoatRoughness: 0.02,
+  specularIntensity: 1,
+  envMapIntensity: 0.9,
+  attenuationColor: new THREE.Color(0xe8f0ff),
+  attenuationDistance: 6,
+});
+
+const frost = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  roughness: 0.22,
+  transmission: 1,
+  thickness: 0.25,
+  ior: 1.45,
+  dispersion: 2,
+  iridescence: 0.4,
+  envMapIntensity: 0.6,
+  transparent: false,
+  depthWrite: false, // never hides the jb, even when it turns behind the disc
+});
+
+const logo = new THREE.Group();
+logo.position.set(0, (PH / 2 - 510) / 100, 0.6);
+scene.add(logo);
+
+// ring
+const R_OUT = 3.02, R_IN = 2.66, DEPTH = 0.28, BEVEL = 0.12;
+{
+  const shape = new THREE.Shape(); shape.absarc(0, 0, R_OUT - BEVEL, 0, Math.PI * 2, false);
+  const hole = new THREE.Path(); hole.absarc(0, 0, R_IN + BEVEL, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL,
+    bevelSegments: 10, curveSegments: 160,
+  });
+  geo.translate(0, 0, -DEPTH / 2);
+  geo.computeVertexNormals();
+  const ring = new THREE.Mesh(geo, glass);
+  ring.renderOrder = 1;
+  logo.add(ring);
+}
+
+// thin frosted disc inside the ring (gives the soft doubled blur)
+{
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(R_IN + 0.02, R_IN + 0.02, 0.06, 128), frost);
+  disc.rotation.x = Math.PI / 2;
+  disc.position.z = -0.12;
+  disc.renderOrder = 0;
+  logo.add(disc);
+}
+
+// "26"
+const font = await new FontLoader().loadAsync(
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/helvetiker_bold.typeface.json'
+);
+{
+  let geo = new TextGeometry('jb', {
+    font, size: 1, depth: 0.1, curveSegments: 24,
+    bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.03, bevelSegments: 10,
+  });
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  const h = bb.max.y - bb.min.y;
+  const s = 2.7 / h;
+  geo.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2);
+  const dz = bb.max.z - bb.min.z;
+  geo.scale(s * 1.03, s, 0.75 / dz); // deeper so it stays solid when seen edge-on
+  geo.deleteAttribute('normal');
+  geo = mergeVertices(geo, 1e-4);
+  geo.computeVertexNormals();
+  const digitGlass = glass.clone();
+  digitGlass.thickness = 1.1;
+  digitGlass.envMapIntensity = 1.5;
+  digitGlass.dispersion = 6;
+  digitGlass.side = THREE.DoubleSide;
+  const digits = new THREE.Mesh(geo, digitGlass);
+  digits.position.set(-0.04, -0.02, 0.22);
+  digits.renderOrder = 2;
+  logo.add(digits);
+}
+
+/* ------------------------------------------------------------------ */
+/*  3. Interaction: drag to turn, click to spin, inertia, settle back */
+/* ------------------------------------------------------------------ */
+const st = {
+  rx: 0, ry: 0, vx: 0, vy: 0,
+  dragging: false, moved: 0, lx: 0, ly: 0,
+  last: performance.now(), hoverX: 0, hoverY: 0,
+};
+
+canvas.addEventListener('pointerdown', (e) => {
+  st.dragging = true; st.moved = 0; st.lx = e.clientX; st.ly = e.clientY;
+  st.vx = st.vy = 0;
+  canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging');
+});
+canvas.addEventListener('pointermove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  st.hoverX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  st.hoverY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+  if (!st.dragging) return;
+  const dx = e.clientX - st.lx, dy = e.clientY - st.ly;
+  st.lx = e.clientX; st.ly = e.clientY;
+  st.moved += Math.abs(dx) + Math.abs(dy);
+  const k = 6 / rect.width;
+  st.vy = dx * k; st.vx = dy * k;
+  st.ry += st.vy; st.rx += st.vx;
+  st.last = performance.now();
+});
+const end = (e) => {
+  if (!st.dragging) return;
+  st.dragging = false; canvas.classList.remove('dragging');
+  if (st.moved < 5) st.vy += 0.315 * (Math.random() < 0.5 ? 1 : 1); // click -> full turn
+  st.last = performance.now();
+};
+canvas.addEventListener('pointerup', end);
+canvas.addEventListener('pointercancel', end);
+
+function resize() {
+  const w = poster.clientWidth, h = poster.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(poster);
+resize();
+
+const clock = new THREE.Clock();
+function tick() {
+  const t = clock.getElapsedTime();
+  const now = performance.now();
+  if (!st.dragging) {
+    st.ry += st.vy; st.rx += st.vx;
+    st.vy *= 0.95; st.vx *= 0.93;
+    const idle = now - st.last > 900 && Math.abs(st.vy) < 0.01 && Math.abs(st.vx) < 0.01;
+    if (idle) {
+      const targetY = Math.round(st.ry / (Math.PI * 2)) * Math.PI * 2;
+      st.ry += (targetY - st.ry) * 0.045;
+      st.rx += (0 - st.rx) * 0.06;
+    }
+  }
+  // gentle hover tilt + float, layered on top of the drag rotation
+  const tiltY = st.dragging ? 0 : st.hoverX * 0.12;
+  const tiltX = st.dragging ? 0 : st.hoverY * 0.10;
+  logo.rotation.set(st.rx + tiltX + Math.sin(t * 0.7) * 0.03, st.ry + tiltY + Math.sin(t * 0.5) * 0.05, 0, 'YXZ');
+  logo.position.y = (PH / 2 - 510) / 100 + Math.sin(t * 0.9) * 0.04;
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+poster.classList.remove('loading');
+tick();
+</script>
+</body>
+</html>

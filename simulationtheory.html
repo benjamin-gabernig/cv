@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>Plastic</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+  canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+  #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:#777;font:14px system-ui;text-align:center;padding:2em}
+
+  .top-btn{position:fixed;top:calc(env(safe-area-inset-top) + 16px);z-index:10;background:#000;color:#fff;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;padding:11px 18px;font:700 15px/1 system-ui,-apple-system,"Helvetica Neue",sans-serif;letter-spacing:.01em;cursor:pointer}
+  .top-btn:hover{border-color:rgba(255,255,255,.6)}
+  .modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+  .modal.open{display:flex}
+  #help-btn{right:calc(env(safe-area-inset-right) + 16px)}
+  #sim-btn{left:calc(env(safe-area-inset-left) + 16px)}
+  .panel{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;position:relative;max-height:calc(100% - 32px);overflow-y:auto;box-sizing:border-box;background:#000;border-radius:28px;border:1.5px solid rgba(255,255,255,.14);padding:48px 56px 40px;width:min(440px,86vw);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .close{position:absolute;top:16px;right:18px;width:40px;height:40px;background:none;border:0;color:#fff;font:900 30px/1 system-ui,-apple-system,sans-serif;cursor:pointer}
+  .panel svg{display:block;width:100%;height:auto;color:#fff}
+  .panel p{color:#fff;font:300 12px/1.6 system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;margin:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  .panel .hint{text-align:center;margin-top:16px}
+  .escape{display:block;margin:22px 0 0;padding:0;background:none;border:0;cursor:pointer;width:min(250px,100%)}
+  .escape svg{display:block;width:100%;height:auto}
+  .escape:hover{opacity:.75}
+  .escape:focus-visible{outline:1.5px solid rgba(255,255,255,.5);outline-offset:6px;border-radius:8px}
+  #sim .panel{padding:56px 48px 44px}
+  @media (max-width:520px){
+    .top-btn{padding:10px 14px;font-size:14px}
+    .panel{padding:44px 26px 28px;border-radius:24px;width:90vw}
+    #sim .panel{padding:48px 26px 30px}
+    .panel p{font-size:12px}
+  }
+  @media (max-height:640px){ .panel svg{max-height:52vh} }
+  .panel h2{color:#fff;font:700 14px/1.3 system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;margin:0 0 10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg"></div>
+<button id="sim-btn" class="top-btn" type="button" data-open="sim">Simulation Theory</button>
+<button id="help-btn" class="top-btn" type="button" data-open="help">Instructions</button>
+<div id="sim" class="modal" role="dialog" aria-modal="true" aria-label="Simulation Theory">
+  <div class="panel">
+    <button class="close" type="button" aria-label="Close">&#x2715;</button>
+    <h2>Simulation Theory</h2>
+    <p>Simulation theory is the idea that our world might not be &ldquo;real&rdquo;. Everything we see, hear and feel could be part of a very detailed computer program, like a video game so good that the people inside it can&rsquo;t tell. You, this room, even this screen would just be code running on someone else&rsquo;s computer.</p>
+    <button class="escape" type="button" aria-label="Try to escape the simulation!">
+      <svg viewBox="-8 -8 807 244" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <defs><filter id="rough-e" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter></defs>
+        <g filter="url(#rough-e)" transform="rotate(-3 396 114)">
+          <g stroke-width="7"><path transform="translate(0.0 -1.7) rotate(-1.1 24.0 40)" d="M2 6 L46 4 M24 6 L26 78"/><path transform="translate(59.0 -2.1) rotate(0.9 23.0 40)" d="M4 76 L6 4 C40 -2 48 34 8 38 L42 76"/><path transform="translate(116.0 -0.7) rotate(0.2 24.0 40)" d="M2 4 L24 40 L46 2 M24 40 L24 78"/><path transform="translate(201.0 0.0) rotate(-2.7 24.0 40)" d="M2 6 L46 4 M24 6 L26 78"/><path transform="translate(260.0 -0.3) rotate(-2.8 26.0 40)" d="M28 4 C4 4 -2 38 4 58 C12 82 44 78 48 46 C52 18 40 2 24 4"/><path transform="translate(349.0 -2.0) rotate(-2.6 21.0 40)" d="M38 4 L6 6 L4 76 L40 74 M6 40 L32 38"/><path transform="translate(402.0 1.6) rotate(-0.5 23.0 40)" d="M40 12 C30 0 6 2 6 20 C6 38 40 36 42 56 C44 76 14 80 2 66"/><path transform="translate(459.0 -1.4) rotate(-2.3 24.0 40)" d="M44 14 C28 -4 4 10 4 40 C4 72 30 82 46 62"/><path transform="translate(518.0 2.2) rotate(0.8 24.0 40)" d="M2 78 L24 2 L46 78 M12 50 L38 48"/><path transform="translate(577.0 -0.5) rotate(0.5 22.0 40)" d="M4 74 L6 4 C40 -2 48 34 8 38"/><path transform="translate(632.0 -2.3) rotate(2.9 21.0 40)" d="M38 4 L6 6 L4 76 L40 74 M6 40 L32 38"/><path transform="translate(18.0 110.9) rotate(2.2 24.0 40)" d="M2 6 L46 4 M24 6 L26 78"/><path transform="translate(77.0 110.1) rotate(-2.1 25.0 40)" d="M6 2 L4 78 M42 0 L46 80 M4 40 L46 36"/><path transform="translate(138.0 113.6) rotate(-1.1 21.0 40)" d="M38 4 L6 6 L4 76 L40 74 M6 40 L32 38"/><path transform="translate(217.0 112.4) rotate(-1.9 23.0 40)" d="M40 12 C30 0 6 2 6 20 C6 38 40 36 42 56 C44 76 14 80 2 66"/><path transform="translate(274.0 111.4) rotate(0.8 12.0 40)" d="M2 4 L22 2 M12 4 L10 76 M0 77 L22 78"/><path transform="translate(309.0 109.8) rotate(0.3 26.0 40)" d="M4 78 L6 4 L26 50 L44 2 L48 78"/><path transform="translate(372.0 110.5) rotate(-2.6 26.0 40)" d="M4 4 C0 42 2 76 26 76 C50 76 52 42 48 2"/><path transform="translate(435.0 111.6) rotate(1.1 21.0 40)" d="M6 2 L4 76 L40 74"/><path transform="translate(488.0 112.4) rotate(-1.1 24.0 40)" d="M2 78 L24 2 L46 78 M12 50 L38 48"/><path transform="translate(547.0 111.0) rotate(-0.3 24.0 40)" d="M2 6 L46 4 M24 6 L26 78"/><path transform="translate(606.0 113.0) rotate(1.8 12.0 40)" d="M2 4 L22 2 M12 4 L10 76 M0 77 L22 78"/><path transform="translate(641.0 112.4) rotate(-1.5 26.0 40)" d="M28 4 C4 4 -2 38 4 58 C12 82 44 78 48 46 C52 18 40 2 24 4"/><path transform="translate(704.0 113.9) rotate(0.2 26.0 40)" d="M4 78 L6 4 L44 76 L48 2"/><path transform="translate(767.0 110.9) rotate(1.4 7.0 40)" d="M8 2 L6 54 M7 72 L7 77"/></g>
+          <path stroke-width="5" d="M14 212 C79 204 142 220 221 212 C301 204 364 219 443 212 C522 204 601 220 680 212 C728 207 759 215 791 206"/>
+        </g>
+      </svg>
+    </button>
+  </div>
+</div>
+<div id="help" class="modal" role="dialog" aria-modal="true" aria-label="Instructions">
+  <div class="panel">
+    <button class="close" type="button" aria-label="Close">&#x2715;</button>
+    <svg viewBox="0 0 400 470" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <defs>
+        <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence id="rough-noise" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2"/>
+          <feDisplacementMap in="SourceGraphic" scale="4.5"/>
+        </filter>
+      </defs>
+      <g filter="url(#rough)">
+        <!-- plastic strands between grab point and hand -->
+        <g id="strands" stroke-width="3" opacity="0">
+          <path id="st1"/><path id="st2"/><path id="st3"/><path id="st4" stroke-width="1.8"/>
+        </g>
+        <!-- spark when grabbing -->
+        <g id="spark" stroke-width="2.6" opacity="0">
+          <path d="M152 130 L140 116"/><path d="M146 148 L126 146"/><path d="M152 166 L138 178"/><path d="M170 124 L170 106"/>
+        </g>
+        <g id="hand">
+          <!-- shared: middle, ring, pinky, palm -->
+          <g stroke-width="3.6">
+            <path d="M206 182 C204 140 204 92 210 64 C214 48 230 48 232 64 C236 96 236 140 236 186"/>
+            <path d="M236 186 C238 146 242 108 248 88 C252 74 268 76 268 92 C268 122 266 158 266 196"/>
+            <path d="M266 196 C270 166 274 140 280 126 C286 114 300 118 298 132 C296 160 292 190 290 214"/>
+            <path d="M290 214 C294 250 284 286 262 322"/>
+          </g>
+          <g stroke-width="2.2">
+            <path d="M214 66 C218 60 226 60 228 66"/><path d="M252 92 C256 86 262 86 264 92"/><path d="M284 130 C287 125 293 125 295 130"/>
+            <path d="M213 122 L228 123"/><path d="M244 142 L261 141"/><path d="M276 162 L290 163"/>
+            <path d="M160 324 C200 332 240 332 268 323"/>
+          </g>
+          <g stroke-width="1.3" opacity=".5">
+            <path d="M209 178 C207 138 207 94 213 68"/>
+            <path d="M286 218 C290 252 280 286 258 318"/>
+          </g>
+          <!-- pinched thumb + index -->
+          <g id="pinched" style="display:none">
+            <g stroke-width="3.6">
+              <path d="M168 322 C160 290 140 262 122 236 C108 214 112 196 128 188 C140 182 150 170 156 156 C160 146 168 142 172 148"/>
+              <path d="M172 148 C160 130 160 104 176 92 C192 82 210 96 212 118 C214 140 210 165 206 182"/>
+              <path d="M168 168 C180 160 196 164 196 180 C196 196 180 202 168 196 C156 190 156 174 168 168"/>
+            </g>
+            <g stroke-width="2.2">
+              <path d="M178 98 C184 92 194 94 196 100"/>
+              <path d="M150 220 C170 210 192 208 208 214"/>
+            </g>
+            <path d="M164 318 C156 288 138 262 120 240" stroke-width="1.3" opacity=".5"/>
+          </g>
+          <!-- open thumb + index -->
+          <g id="open">
+            <g stroke-width="3.6">
+              <path d="M168 322 C160 290 140 262 118 240 C100 222 90 202 98 188 C106 174 124 178 132 192 C140 206 150 216 160 222 C166 214 172 208 177 204"/>
+              <path d="M177 204 C174 160 176 112 182 88 C186 72 202 72 204 88 C208 120 208 152 206 182"/>
+            </g>
+            <g stroke-width="2.2">
+              <path d="M186 88 C190 82 198 82 200 88"/>
+              <path d="M101 192 C103 184 111 182 116 186"/>
+              <path d="M182 140 L200 141"/>
+            </g>
+            <path d="M164 318 C156 288 136 262 116 242" stroke-width="1.3" opacity=".5"/>
+          </g>
+        </g>
+        <!-- step words -->
+        <g stroke-width="6">
+          <g id="w-pinch" transform="translate(66 356) rotate(-4)">
+            <path d="M10 80 L14 10 C52 2 62 42 16 46"/>
+            <path d="M66 12 L88 10"/><path d="M78 12 L76 82"/><path d="M64 83 L88 84"/>
+            <path d="M106 84 L108 12 L148 82 L152 8"/>
+            <path d="M214 22 C194 2 166 18 168 48 C170 80 198 90 216 70"/>
+            <path d="M234 10 L232 84"/><path d="M274 8 L278 86"/><path d="M230 49 L278 44"/>
+          </g>
+          <g id="w-pull" transform="translate(78 358) rotate(3)" opacity="0">
+            <path d="M10 80 L14 10 C52 2 62 42 16 46"/>
+            <path d="M80 10 C76 50 78 84 104 84 C130 84 132 50 128 8"/>
+            <path d="M152 8 L150 84 L192 82"/>
+            <path d="M212 10 L210 84 L252 82"/>
+          </g>
+          <g id="w-letgo" transform="translate(42 356) rotate(-3)" opacity="0">
+            <path d="M10 8 L8 84 L46 82"/>
+            <path d="M100 10 L64 12 L62 84 L102 82"/><path d="M64 46 L94 44"/>
+            <path d="M116 12 L164 10"/><path d="M140 12 L142 86"/>
+            <path d="M244 24 C226 4 196 16 196 48 C196 80 222 90 240 76 L242 52 L222 52"/>
+            <path d="M296 12 C270 12 262 46 268 68 C276 92 312 88 316 56 C320 26 306 10 292 12"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <p class="hint">Pinch your thumb and index finger together, pull your hand back and move it around. Then let go and watch the plastic snap back.</p>
+  </div>
+</div>
+<script type="module">
+import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const canvas = document.getElementById("c");
+const msg = document.getElementById("msg");
+const showMsg = (t) => { msg.textContent = t; msg.style.display = "flex"; };
+
+/* ---------------- WebGL ---------------- */
+const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+if (!gl) showMsg("WebGL not available");
+
+const VS = `
+attribute vec2 p;
+varying vec2 vUv;
+void main(){ vUv = p*0.5+0.5; gl_Position = vec4(p,0.0,1.0); }`;
+
+const FS = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2 uRes;
+uniform vec2 uCover;
+uniform float uTime;
+uniform vec2 uHand[2];
+uniform vec2 uGrab[2];
+uniform float uAmt[2];
+uniform float uSeed[2];
+
+vec3 vid(vec2 uv){
+  vec2 t = (uv-0.5)*uCover+0.5;
+  t.x = 1.0-t.x;                       // mirror (selfie view)
+  return texture2D(uTex, clamp(t,0.0,1.0)).rgb;
+}
+
+float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float h11(float x){ return fract(sin(x*127.1)*43758.5453); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),u.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x), u.y)*2.0-1.0;
+}
+float fbm(vec2 p){ return vnoise(p)*0.6 + vnoise(p*2.1+3.1)*0.28 + vnoise(p*4.3+7.7)*0.12; }
+// smooth noise around a circle -> seamless in angle
+float cnoise(float ang, float freq, float s){ return fbm(vec2(cos(ang),sin(ang))*freq + vec2(s, s*0.37)); }
+
+// thin taut creases shooting out of the pinch
+float streaks(float ang, float r, float N, float s, float reach){
+  float x = ang/6.2831853*N + N;            // keep positive
+  float cell = floor(x);
+  float id = mod(cell, N) + s*10.0;
+  float c = cell + 0.5 + (h11(id)-0.5)*0.7;
+  float da = (x-c)/N*6.2831853;
+  float perp = abs(sin(da))*r;
+  float w = 0.0012 + 0.0022*h11(id+1.3);
+  float len = (0.06 + 0.5*pow(h11(id+2.7),2.0))*reach;
+  float on = step(0.4, h11(id+4.1));
+  return exp(-(perp*perp)/(w*w)) * smoothstep(len, len*0.2, r) * smoothstep(0.004, 0.03, r) * on;
+}
+
+void main(){
+  float asp = uRes.x/uRes.y;
+  vec2 A = vec2(asp,1.0);
+  vec2 P = vUv*A;
+  vec2 Dd = vec2(0.0);         // drag (no colour split)
+  vec2 Dl = vec2(0.0);         // local fold distortion (gets the rainbow edges)
+  float lines = 0.0;
+  float glow = 0.0;
+  float haze = 0.0;
+  float tm = uTime*0.25;
+
+  for(int i=0;i<2;i++){
+    float a = uAmt[i];
+    if(a < 0.002) continue;
+    float sa = min(a,1.0);
+    vec2 H = uHand[i]*A;
+    vec2 G = uGrab[i]*A;
+    vec2 pull = H-G;
+    float pl = length(pull);
+    vec2 d = P-H;
+    float r = length(d)+1e-5;
+    float ang = atan(d.y,d.x);
+    float s = uSeed[i];
+
+    float R = 0.12 + 0.5*pl + 0.04*a;
+    float env  = exp(-(r*r)/(R*R));
+    float env2 = exp(-(r*r)/(4.0*R*R));
+    float k = sa*(0.6 + 0.4*min(a,1.6));
+
+    // petals: gentle angle-dependent pinch + twist into the grab point
+    float n1 = cnoise(ang, 1.6, s + tm);
+    float n2 = cnoise(ang, 3.2, s + 11.0 - tm*0.7);
+    n1 = sign(n1)*pow(abs(n1), 0.7);
+    float rs = r*(1.0 + env*k*(0.7 + 0.8*n1));
+    float as = ang + env*k*(1.7*n2 + 0.5*n1);
+    vec2 S = H + rs*vec2(cos(as), sin(as));
+
+    // soft liquid wobble around the grab
+    vec2 wob = vec2(fbm(P*3.0 + s + tm), fbm(P*3.0 + s + 5.2 - tm));
+    S += wob*0.028*env2*k;
+
+    // creases
+    float reach = sa*(0.6 + 1.6*pl + 0.3*(a-sa));
+    float st = streaks(ang + 0.05*n2, r, 13.0, s, reach) + 0.6*streaks(ang - 0.04*n1, r, 21.0, s+3.3, reach*0.8);
+    S += vec2(-sin(ang), cos(ang))*st*0.003;
+
+    Dl += S - P;
+    Dd += -pull*exp(-(r*r)/((R+0.5*pl)*(R+0.5*pl)));   // film follows the hand
+    lines += st*sa;
+    glow += exp(-r*r/0.0008)*sa;
+    haze += env2*sa;
+  }
+  haze = clamp(haze, 0.0, 1.0);
+
+  // blur + dispersion: jittered samples, colour split only on the local folds
+  vec3 col = vec3(0.0), wsum = vec3(0.0);
+  float blurR = 0.016*haze;
+  for(int k=0;k<9;k++){
+    float t = float(k)/8.0;
+    vec3 w = max(vec3(0.0), 1.0 - abs(vec3(t) - vec3(0.15,0.5,0.85))*2.2);
+    float ga = float(k)*2.39996;
+    vec2 jit = vec2(cos(ga), sin(ga))*sqrt(t+0.06)*blurR;
+    vec2 uv = (P + Dd + Dl*(1.0 + (t-0.5)*0.38) + jit)/A;
+    col += vid(uv)*w;
+    wsum += w;
+  }
+  col /= wsum;
+
+  col = mix(col, vec3(0.96,0.95,0.96), haze*0.06);        // faint milky film
+  col += vec3(1.0,0.92,0.94)*lines*0.4;
+  col += vec3(1.0,0.82,0.86)*glow*0.18;
+  gl_FragColor = vec4(clamp(col,0.0,1.0),1.0);
+}
+`;
+
+function compile(type, src){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, "p");
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const U = {};
+["uTex","uRes","uCover","uTime","uHand","uGrab","uAmt","uSeed"].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+
+const tex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));
+gl.uniform1i(U.uTex, 0);
+
+let cover = [1,1];
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.25 : 1.5);
+  canvas.width = Math.round(innerWidth*dpr);
+  canvas.height = Math.round(innerHeight*dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  updateCover();
+}
+function updateCover(){
+  const ca = canvas.width/canvas.height;
+  const va = video.videoWidth && video.videoHeight ? video.videoWidth/video.videoHeight : 16/9;
+  cover = ca > va ? [1, va/ca] : [ca/va, 1];
+}
+
+/* ---------------- Camera ---------------- */
+const video = document.createElement("video");
+video.playsInline = true; video.muted = true; video.autoplay = true;
+addEventListener("resize", resize);
+resize();
+
+if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+  showMsg("The camera only works over https (or localhost). Open this page from an https address.");
+}
+try {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false });
+  video.srcObject = stream;
+  await video.play();
+  video.addEventListener("loadedmetadata", updateCover);
+  video.addEventListener("resize", updateCover);
+  updateCover();
+} catch (e) {
+  if (window.isSecureContext) showMsg("Camera access needed. Allow the camera and reload.");
+  console.error(e);
+}
+
+/* ---------------- Hand tracking ---------------- */
+let landmarker = null;
+(async () => {
+  try {
+    const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    const opts = delegate => ({
+      baseOptions: {
+        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        delegate
+      },
+      runningMode: "VIDEO",
+      numHands: 2,
+      minHandDetectionConfidence: 0.5,
+      minHandPresenceConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+    try { landmarker = await HandLandmarker.createFromOptions(fileset, opts("GPU")); }
+    catch (e) { landmarker = await HandLandmarker.createFromOptions(fileset, opts("CPU")); }
+  } catch (e) { console.error("Hand tracking failed to load", e); }
+})();
+
+// landmark (video space, y down) -> screen uv (mirrored, y up, cover-fit)
+function toScreen(x, y){
+  return [0.5 + ((1 - x) - 0.5)/cover[0], 0.5 + ((1 - y) - 0.5)/cover[1]];
+}
+
+const PINCH_ON = 0.28, PINCH_OFF = 0.45, LOST_FRAMES = 6;
+const slots = [0,1].map(() => ({
+  pinch: false, miss: 0,
+  grab: [0.5,0.5], tgt: [0.5,0.5], pos: [0.5,0.5], vel: [0,0],
+  amt: 0, av: 0, amtT: 0, seed: Math.random()*100, size0: 1
+}));
+
+function release(s){ s.pinch = false; s.tgt = s.grab.slice(); s.amtT = 0; }
+
+function processHands(res){
+  const seen = [false,false];
+  const vw = video.videoWidth || 1, vh = video.videoHeight || 1;
+  const dist = (a,b) => Math.hypot((a.x-b.x)*vw, (a.y-b.y)*vh);
+  (res.landmarks || []).forEach((lm, k) => {
+    const label = res.handedness?.[k]?.[0]?.categoryName;
+    let idx = label === "Left" ? 0 : 1;
+    if (seen[idx]) idx = 1 - idx;
+    seen[idx] = true;
+    const s = slots[idx];
+    s.miss = 0;
+    const size = Math.max(dist(lm[0], lm[9]), 1);
+    const pd = dist(lm[4], lm[8]) / size;
+    const mid = toScreen((lm[4].x + lm[8].x)/2, (lm[4].y + lm[8].y)/2);
+
+    if (!s.pinch && pd < PINCH_ON) {
+      s.pinch = true;
+      s.grab = mid.slice(); s.tgt = mid.slice(); s.pos = mid.slice(); s.vel = [0,0];
+      s.size0 = size; s.seed = Math.random()*100;
+    } else if (s.pinch && pd > PINCH_OFF) {
+      release(s);
+    }
+    if (s.pinch) {
+      s.tgt[0] += (mid[0] - s.tgt[0]) * 0.75;
+      s.tgt[1] += (mid[1] - s.tgt[1]) * 0.75;
+      // pulling the hand back (away from the camera) stretches harder
+      const depth = Math.max(0, s.size0/size - 1);
+      s.amtT = 1 + Math.min(depth*2.5, 1.5);
+    }
+  });
+  slots.forEach((s, i) => {
+    if (!seen[i] && s.pinch && ++s.miss > LOST_FRAMES) release(s);
+  });
+}
+
+function stepPhysics(dt){
+  for (const s of slots) {
+    // position: bouncy spring so the plastic snaps back with a jiggle
+    const k = s.pinch ? 900 : 1400, c = s.pinch ? 60 : 34;
+    for (let j = 0; j < 2; j++) {
+      const f = k*(s.tgt[j] - s.pos[j]) - c*s.vel[j];
+      s.vel[j] += f*dt; s.pos[j] += s.vel[j]*dt;
+    }
+    // strength: smoother spring, fades slower than the snap-back
+    const ka = s.pinch ? 200 : 600, ca = s.pinch ? 28 : 46;
+    s.av += (ka*(s.amtT - s.amt) - ca*s.av)*dt;
+    s.amt = Math.max(0, s.amt + s.av*dt);
+  }
+}
+
+/* ---------------- Loop ---------------- */
+let lastVT = -1, lastT = performance.now();
+const hand = new Float32Array(4), grab = new Float32Array(4), amt = new Float32Array(2), seed = new Float32Array(2);
+
+function frame(now){
+  requestAnimationFrame(frame);
+  if (video.readyState >= 2) {
+    if (landmarker && video.currentTime !== lastVT) {
+      lastVT = video.currentTime;
+      try { processHands(landmarker.detectForVideo(video, now)); } catch (e) {}
+    }
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+  }
+  let dt = Math.min((now - lastT)/1000, 1/20); lastT = now;
+  const sub = 8;
+  for (let i = 0; i < sub; i++) stepPhysics(dt/sub);
+
+  slots.forEach((s, i) => {
+    hand[i*2] = s.pos[0]; hand[i*2+1] = s.pos[1];
+    grab[i*2] = s.grab[0]; grab[i*2+1] = s.grab[1];
+    amt[i] = s.amt; seed[i] = s.seed;
+  });
+  gl.uniform2f(U.uRes, canvas.width, canvas.height);
+  gl.uniform2f(U.uCover, cover[0], cover[1]);
+  gl.uniform1f(U.uTime, now/1000);
+  gl.uniform2fv(U.uHand, hand);
+  gl.uniform2fv(U.uGrab, grab);
+  gl.uniform1fv(U.uAmt, amt);
+  gl.uniform1fv(U.uSeed, seed);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+requestAnimationFrame(frame);
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const noise = $("rough-noise");
+  const btns = document.querySelectorAll(".top-btn");
+  let boil = null, raf = null, seed = 2, t0 = 0;
+
+  /* ---- gesture animation: pinch -> pull back -> let go ---- */
+  const G = [170, 150];                 // grab point (pinch point of the drawing)
+  const PULLED = [112, 202], SC = 0.74; // where the hand ends up (smaller = further back)
+  const T = 4.4;
+  const ease = x => x < 0 ? 0 : x > 1 ? 1 : x*x*(3 - 2*x);
+  const show = (el, on) => el.setAttribute("opacity", on ? 1 : 0);
+  const strand = (el, ax, ay, bx, by, bend) => {
+    const mx = (ax + bx)/2, my = (ay + by)/2, dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1;
+    el.setAttribute("d", `M${ax} ${ay} Q${mx - dy/l*bend} ${my + dx/l*bend} ${bx} ${by}`);
+  };
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    const t = ((now - t0)/1000) % T;
+    let pull = 0, pinched = false, sc = 1;
+    if (t < 0.8)       { pull = 0; }
+    else if (t < 1.2)  { pinched = true; }
+    else if (t < 2.4)  { pinched = true; pull = ease((t - 1.2)/1.2); }
+    else if (t < 2.7)  { pinched = true; pull = 1 + Math.sin((t - 2.4)*18)*0.03; }
+    else if (t < 3.4)  { pull = 1; }
+    else               { pull = 1 - ease((t - 3.4)/0.8); }
+    sc = 1 - (1 - SC)*pull;
+    const P = [G[0] + (PULLED[0] - G[0])*pull, G[1] + (PULLED[1] - G[1])*pull];
+    $("hand").setAttribute("transform", `translate(${P[0]} ${P[1]}) scale(${sc}) translate(${-G[0]} ${-G[1]})`);
+    $("pinched").style.display = pinched ? "" : "none";
+    $("open").style.display = pinched ? "none" : "";
+    show($("spark"), t > 0.8 && t < 1.15);
+
+    // strands: stretch while pinched, spring back with a wobble after letting go
+    let E = null;
+    if (pinched && t >= 1.2) E = P;
+    else if (t >= 2.7 && t < 3.3) {
+      const k = t - 2.7, f = Math.exp(-k*9)*Math.cos(k*30);
+      E = [G[0] + (PULLED[0] - G[0])*f, G[1] + (PULLED[1] - G[1])*f];
+    }
+    show($("strands"), !!E);
+    if (E) {
+      strand($("st1"), G[0], G[1] - 6, E[0], E[1], 10);
+      strand($("st2"), G[0] + 4, G[1] + 2, E[0], E[1], -8);
+      strand($("st3"), G[0] - 6, G[1] + 4, E[0], E[1], 3);
+      strand($("st4"), G[0] + 10, G[1] - 10, E[0] + 4, E[1] - 2, 16);
+    }
+    show($("w-pinch"), t < 1.2 || t >= 4.0);
+    show($("w-pull"), t >= 1.2 && t < 2.7);
+    show($("w-letgo"), t >= 2.7 && t < 4.0);
+  }
+
+  const closeAll = () => {
+    document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open"));
+    btns.forEach(b => b.style.visibility = "");
+    clearInterval(boil); boil = null;
+    cancelAnimationFrame(raf); raf = null;
+  };
+  const open = id => {
+    closeAll();
+    $(id).classList.add("open");
+    btns.forEach(b => b.style.visibility = "hidden");
+    if (id === "help") {
+      boil = setInterval(() => { seed = seed % 4 + 1; noise.setAttribute("seed", seed); }, 140); // hand-drawn "boil"
+      t0 = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  };
+  btns.forEach(b => b.addEventListener("click", () => open(b.dataset.open)));
+  document.querySelectorAll(".modal").forEach(m => {
+    m.addEventListener("click", e => { if (e.target === m) closeAll(); });
+    m.querySelector(".close").addEventListener("click", closeAll);
+  });
+  document.querySelector(".escape").addEventListener("click", closeAll);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+})();
+</script>
+</body>
+</html>

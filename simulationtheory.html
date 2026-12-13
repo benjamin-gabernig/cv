@@ -27,7 +27,7 @@
   .escape svg{display:block;width:100%;height:auto}
   .escape:hover{opacity:.75}
   .escape:focus-visible{outline:1.5px solid rgba(255,255,255,.5);outline-offset:6px;border-radius:8px}
-  .panel.combined{width:min(820px,92vw);display:grid;grid-template-columns:1fr 1px 1fr;grid-template-rows:auto auto auto;column-gap:48px;align-items:start;padding:52px 52px 44px}
+  .panel.combined{cursor:pointer;width:min(820px,92vw);display:grid;grid-template-columns:1fr 1px 1fr;grid-template-rows:auto auto auto;column-gap:48px;align-items:start;padding:52px 52px 44px}
   .divider{background:rgba(255,255,255,.18);align-self:stretch}
   .howto .hint{text-align:left;margin-top:0}
   .gesture{height:min(240px,34vh) !important;width:auto !important;margin:0 auto}
@@ -46,6 +46,7 @@
   }
   @media (max-width:720px){
     .panel.combined{grid-template-columns:1fr;row-gap:24px;align-items:start;padding:52px 24px 28px}
+    .combined .close{position:sticky;top:8px;justify-self:end;margin:-42px -12px -26px 0;z-index:3;background:#000;border-radius:50%}
     .divider{height:1px}
     .gesture{max-height:30vh;margin-top:20px}
     .panel h2{font-size:19px}
@@ -628,7 +629,14 @@ requestAnimationFrame(frame);
     raf = requestAnimationFrame(frame);
   };
   aboutBtn.addEventListener("click", openAbout);
-  about.addEventListener("click", e => { if (e.target === about) closeAbout(); });
+  about.addEventListener("click", closeAbout);              // tap/click anywhere closes
+  // phones: a quick tap anywhere closes (a scroll/drag does not)
+  let tapX = 0, tapY = 0, tapT = 0;
+  about.addEventListener("touchstart", e => { const t = e.touches[0]; tapX = t.clientX; tapY = t.clientY; tapT = Date.now(); }, { passive: true });
+  about.addEventListener("touchend", e => {
+    const t = e.changedTouches[0];
+    if (Math.hypot(t.clientX - tapX, t.clientY - tapY) < 12 && Date.now() - tapT < 500) { e.preventDefault(); closeAbout(); }
+  });
   about.querySelector(".close").addEventListener("click", closeAbout);
   about.querySelector(".escape").addEventListener("click", closeAbout);
   openAbout();                                   // open on first visit

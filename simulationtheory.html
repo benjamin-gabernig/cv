@@ -9,10 +9,15 @@
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
   canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-  #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:#777;font:14px system-ui;text-align:center;padding:2em}
+  #msg{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 28px calc(env(safe-area-inset-bottom) + 96px);background:#000}
+  #msg svg{width:min(210px,56vw);height:auto;margin-bottom:22px;overflow:visible}
+  #msg h2{color:#fff;font:700 21px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 10px;max-width:340px}
+  #msg p{color:#fff;opacity:.75;font:300 13px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;max-width:320px;-webkit-font-smoothing:antialiased}
+  #msg small{display:block;margin-top:18px;color:#666;font:11px/1.4 ui-monospace,monospace;max-width:320px;word-break:break-word}
 
   #status{position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:5;color:rgba(255,255,255,.6);font:400 12px/1.3 system-ui,-apple-system,sans-serif;pointer-events:none}
   #status:empty{display:none}
+  #debug{position:fixed;left:8px;top:8px;z-index:50;max-width:calc(100% - 16px);background:rgba(0,0,0,.75);color:#9f9;font:11px/1.35 ui-monospace,monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;pointer-events:none;display:none}
   .corner-btn{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 16px);right:calc(env(safe-area-inset-right) + 16px);z-index:10;background:#000;color:#fff;border:1.5px solid rgba(255,255,255,.22);border-radius:20px;padding:20px 30px;font:700 22px/1 system-ui,-apple-system,"Helvetica Neue",sans-serif;letter-spacing:.01em;cursor:pointer}
   .corner-btn span{font-size:1.15em;margin-right:4px;vertical-align:-2px}
   .corner-btn:hover{border-color:rgba(255,255,255,.6)}
@@ -61,6 +66,7 @@
 <canvas id="c"></canvas>
 <div id="msg"></div>
 <div id="status" aria-live="polite"></div>
+<div id="debug"></div>
 <button id="about-btn" class="corner-btn" type="button"><span aria-hidden="true">🕳️</span> What is this?</button>
 <div id="about" class="modal open" role="dialog" aria-modal="true" aria-label="What is this?">
   <div class="panel combined">
@@ -175,12 +181,86 @@
 
   </div>
 </div>
+<script>
+/* runs first, in every browser: collects errors, draws the empty states, catches a page that never starts */
+window.__errs = [];
+addEventListener("error", function (e) { __errs.push(String(e.message || e.error || e)); });
+addEventListener("unhandledrejection", function (e) { __errs.push("promise: " + String(e.reason && (e.reason.message || e.reason))); });
+
+(function () {
+  var F = '<defs><filter id="rough-m" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs>';
+  var G = '<g filter="url(#rough-m)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">';
+  var ART = {
+    /* old computer with a crashed face and glitch lines */
+    monitor: G +
+      '<path d="M34 22 Q100 16 168 24 Q172 70 166 116 Q100 121 36 115 Q30 70 34 22Z"/>' +
+      '<path d="M48 34 Q100 30 154 36 Q157 70 152 102 Q100 106 50 102 Q45 70 48 34Z"/>' +
+      '<path d="M76 54 l12 12 M88 54 l-12 12 M114 54 l12 12 M126 54 l-12 12"/>' +
+      '<path d="M80 90 q7 -8 14 0 t14 0 t14 0"/>' +
+      '<path d="M88 118 L84 136 M114 118 L118 136 M62 138 Q100 133 140 139"/>' +
+      '<path d="M14 46 h14 M172 58 h18 M8 78 h24 M176 86 h12 M150 46 h10"/>' +
+      '<path d="M184 30 l6 -6 M190 34 l7 -2" stroke-width="3"/></g>',
+    /* closed eye with lashes: the simulation can't see you */
+    eye: G +
+      '<path d="M22 78 Q100 6 180 78"/>' +
+      '<path d="M22 78 Q100 124 180 78"/>' +
+      '<path d="M30 84 Q100 112 172 84"/>' +
+      '<path d="M50 96 l-8 16 M76 104 l-4 18 M100 106 v19 M124 104 l4 18 M150 96 l8 16"/>' +
+      '<path d="M150 24 h16 l-16 18 h16 M174 6 h10 l-10 12 h10" stroke-width="3"/></g>',
+    /* padlock that won't close, sweating */
+    lock: G +
+      '<path d="M56 74 Q100 70 146 75 Q149 112 144 146 Q100 150 58 146 Q52 112 56 74Z"/>' +
+      '<path d="M72 72 V48 Q72 16 102 16 Q130 16 130 42 V50"/>' +
+      '<circle cx="101" cy="104" r="9"/><path d="M101 113 v16"/>' +
+      '<path d="M160 60 q6 10 0 14 q-6 -4 0 -14Z M38 92 q6 10 0 14 q-6 -4 0 -14Z" stroke-width="3"/>' +
+      '<path d="M146 30 l10 -6 M150 42 l12 -2" stroke-width="3"/></g>',
+    /* a world inside a world inside a world, with a tiny person waving */
+    nested: G +
+      '<path d="M14 18 Q100 12 188 20 Q192 82 186 146 Q100 150 16 145 Q10 82 14 18Z"/>' +
+      '<path d="M40 38 Q100 34 162 40 Q165 82 160 126 Q100 129 42 125 Q37 82 40 38Z"/>' +
+      '<path d="M66 58 Q100 55 136 60 Q138 82 134 106 Q100 108 68 105 Q64 82 66 58Z"/>' +
+      '<circle cx="100" cy="72" r="5" stroke-width="3"/>' +
+      '<path d="M100 77 v14 M100 91 l-6 9 M100 91 l6 9 M100 82 l-8 4 M100 82 l7 -8" stroke-width="3"/></g>'
+  };
+  var COPY = {
+    oldBrowser: ["monitor", "Your browser runs on an old version of reality.", "Update Chrome (or open this page in Chrome) and reload."],
+    noGL:       ["monitor", "Your graphics can’t render this reality.", "Try Chrome on a newer device, or turn on hardware acceleration in your browser settings."],
+    lost:       ["monitor", "Glitch in the simulation.", "Tap anywhere to reboot reality."],
+    inApp:      ["nested",  "You’re in a simulation inside a simulation.", "This app’s built-in browser can’t use the camera. Open the page in Chrome or Safari."],
+    https:      ["lock",    "Reality needs a secure line.", "The camera only works over https. Open the https address in Chrome or Safari."],
+    denied:     ["eye",     "The simulation can’t see you.", "Allow the camera for this site in your browser settings, then reload."],
+    noCam:      ["eye",     "No camera found. Are you even real?", "This needs a device with a camera."],
+    busy:       ["eye",     "Another app is already watching you.", "Close the other app that uses the camera, then reload."],
+    camFail:    ["monitor", "The camera glitched.", "Reload the page and allow camera access."]
+  };
+  window.__showEmpty = function (key, detail) {
+    var c = COPY[key] || COPY.camFail, m = document.getElementById("msg");
+    m.innerHTML = '<svg viewBox="0 0 200 160" aria-hidden="true">' + F + ART[c[0]] + '</svg><h2></h2><p></p>' + (detail ? '<small></small>' : '');
+    m.querySelector("h2").textContent = c[1];
+    m.querySelector("p").textContent = c[2];
+    if (detail) m.querySelector("small").textContent = detail;
+    m.style.display = "flex";
+  };
+  window.__ART = ART;
+})();
+
+setTimeout(function () {
+  if (window.__started) return;
+  __showEmpty("oldBrowser", __errs.length ? __errs.slice(-2).join("\n") : "");
+}, 9000);
+</script>
 <script type="module">
-import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+window.__started = true;
+const MP_VER = "0.10.14";
+const MP_CDNS = [
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VER,
+  "https://unpkg.com/@mediapipe/tasks-vision@" + MP_VER,
+  "https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VER
+];
 
 const canvas = document.getElementById("c");
 const msg = document.getElementById("msg");
-const showMsg = (t) => { msg.textContent = t; msg.style.display = "flex"; };
+const showMsg = (key) => window.__showEmpty(key, /[?&]debug/.test(location.search) && window.__lastErr ? window.__lastErr : "");
 const statusEl = document.getElementById("status");
 const setStatus = (t) => { statusEl.textContent = t || ""; };
 
@@ -188,10 +268,32 @@ const setStatus = (t) => { statusEl.textContent = t || ""; };
 const UA = navigator.userAgent || "";
 const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|musical_ly|TikTok|Line\/|Snapchat|Twitter/i.test(UA);
 const MOBILE = matchMedia("(pointer: coarse)").matches;
+const ANDROID = /Android/i.test(UA);
+/* ---------------- Diagnostics (add ?debug to the URL) ---------------- */
+const DEBUG = /[?&]debug/.test(location.search);
+const dbgEl = document.getElementById("debug");
+const D = { ua: UA.replace(/^Mozilla\/5\.0 /, "").slice(0, 140), cam: "-", video: "-", gl: "-", glr: "-", mp: "-", cdn: "-", model: "-", delegate: "-", hands: 0, fps: 0, detMs: 0, err: "" };
+const noteErr = (where, e) => { D.err = window.__lastErr = where + ": " + String(e && (e.message || e.name || e)).slice(0, 160); console.error(where, e); };
+if (DEBUG) {
+  dbgEl.style.display = "block";
+  setInterval(() => {
+    dbgEl.textContent = Object.entries(D).map(([k, v]) => k + ": " + v).join("\n") + (window.__errs.length ? "\nwin: " + window.__errs.slice(-2).join(" | ") : "");
+  }, 500);
+}
 
 /* ---------------- WebGL ---------------- */
 const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false });
-if (!gl) { showMsg("This browser can’t run the effect (WebGL is off or not supported)."); throw new Error("no webgl"); }
+if (!gl) { showMsg("noGL"); throw new Error("no webgl"); }
+try {
+  const ri = gl.getExtension("WEBGL_debug_renderer_info");
+  D.glr = ri ? gl.getParameter(ri.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  D.gl = "webgl1 ok, highp:" + !!gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision + ", webgl2:" + !!document.createElement("canvas").getContext("webgl2");
+} catch (e) {}
+canvas.addEventListener("webglcontextlost", e => {
+  e.preventDefault();
+  showMsg("lost");
+  addEventListener("pointerdown", () => location.reload(), { once: true });
+});
 
 const VS = `
 attribute vec2 p;
@@ -325,7 +427,7 @@ function compile(type, src){
   gl.shaderSource(s, src); gl.compileShader(s);
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
     const log = gl.getShaderInfoLog(s);
-    showMsg("This device's graphics can't run the effect.");
+    showMsg("noGL");
     throw new Error(log);
   }
   return s;
@@ -375,13 +477,16 @@ function updateCover(){
 /* ---------------- Camera ---------------- */
 const video = document.createElement("video");
 video.playsInline = true; video.muted = true; video.autoplay = true;
+video.setAttribute("playsinline", ""); video.setAttribute("muted", "");
+video.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1";
+document.body.appendChild(video);
 addEventListener("resize", resize);
 resize();
 
 async function startCamera(){
-  if (IN_APP) { showMsg("This app’s built-in browser blocks the camera. Open this page in Chrome or Safari."); return false; }
+  if (IN_APP) { showMsg("inApp"); return false; }
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-    showMsg("The camera only works over https. Open this page from an https address in Chrome or Safari.");
+    showMsg("https");
     return false;
   }
   const tries = [
@@ -393,6 +498,8 @@ async function startCamera(){
   for (const c of tries) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia(c);
+      const st = stream.getVideoTracks()[0]?.getSettings?.() || {};
+      D.cam = "ok " + (st.width || "?") + "x" + (st.height || "?") + " " + (st.facingMode || "");
       video.srcObject = stream;
       video.addEventListener("loadedmetadata", updateCover);
       video.addEventListener("resize", updateCover);
@@ -404,13 +511,13 @@ async function startCamera(){
       if (e.name === "NotAllowedError" || e.name === "SecurityError") break;
     }
   }
-  console.error(lastErr);
+  noteErr("camera", lastErr);
+  D.cam = "failed: " + (lastErr && lastErr.name);
   const n = lastErr && lastErr.name;
   showMsg(
-    n === "NotAllowedError" || n === "SecurityError" ? "Camera access is blocked. Allow the camera for this site in your browser settings, then reload." :
-    n === "NotFoundError" || n === "OverconstrainedError" ? "No camera found on this device." :
-    n === "NotReadableError" ? "The camera is being used by another app. Close it and reload." :
-    "The camera couldn’t start. Reload the page and allow camera access."
+    n === "NotAllowedError" || n === "SecurityError" ? "denied" :
+    n === "NotFoundError" || n === "OverconstrainedError" ? "noCam" :
+    n === "NotReadableError" || n === "AbortError" ? "busy" : "camFail"
   );
   return false;
 }
@@ -418,43 +525,81 @@ const camOK = await startCamera();
 
 /* ---------------- Hand tracking ---------------- */
 let landmarker = null, delegateUsed = null, detectErrors = 0, switching = false;
-let fileset = null;
+let fileset = null, modelBuf = null;
+/* hand model: the copy next to index.html first (same server, never blocked), Google's copy as backup */
+const MODEL_URLS = [
+  new URL("hand_landmarker.task", location.href).href,
+  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+];
+async function loadModel(){
+  for (const url of MODEL_URLS) {
+    try {
+      const r = await withTimeout(fetch(url), 60000, "model");
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const b = new Uint8Array(await r.arrayBuffer());
+      if (b.length < 1e6 || b[0] === 0x3c) throw new Error("not a model file");   // too small, or an HTML error page
+      D.model = url.includes("googleapis") ? "google" : "local";
+      return b;
+    } catch (e) { noteErr("model " + (url.includes("googleapis") ? "google" : "local"), e); }
+  }
+  throw new Error("hand model couldn’t be downloaded");
+}
 const opts = delegate => ({
-  baseOptions: {
-    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-    delegate
-  },
+  baseOptions: { modelAssetBuffer: modelBuf, delegate },
   runningMode: "VIDEO",
-  numHands: 2,
+  numHands: MOBILE ? 1 : 2,
   minHandDetectionConfidence: 0.5,
   minHandPresenceConfidence: 0.5,
   minTrackingConfidence: 0.5
 });
+let HandLandmarker = null, FilesetResolver = null, mpBase = null;
+const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + " timed out")), ms))]);
+async function loadMediaPipe(){
+  for (const base of MP_CDNS) {
+    try {
+      const mod = await withTimeout(import(base + "/vision_bundle.mjs"), 20000, "import");
+      HandLandmarker = mod.HandLandmarker; FilesetResolver = mod.FilesetResolver; mpBase = base;
+      D.cdn = base.split("/")[2];
+      return;
+    } catch (e) { noteErr("load " + base.split("/")[2], e); }
+  }
+  throw new Error("MediaPipe couldn’t be downloaded");
+}
 async function makeLandmarker(delegate){
-  const lm = await HandLandmarker.createFromOptions(fileset, opts(delegate));
-  delegateUsed = delegate;
+  const lm = await withTimeout(HandLandmarker.createFromOptions(fileset, opts(delegate)), 90000, delegate + " init");
+  delegateUsed = delegate; D.delegate = delegate;
   return lm;
 }
 async function switchToCPU(){
   if (switching || delegateUsed === "CPU") return;
+  if (!HandLandmarker) return;
   switching = true;
   const old = landmarker; landmarker = null;
   try { old && old.close(); } catch (e) {}
-  setStatus("Loading hand tracking…");
+  setStatus("Loading the simulation…");
   try { landmarker = await makeLandmarker("CPU"); setStatus(""); }
-  catch (e) { console.error(e); setStatus("Hand tracking isn’t supported on this device."); }
+  catch (e) { noteErr("CPU init", e); setStatus("Your hands can’t be simulated on this device."); }
   detectErrors = 0; switching = false;
 }
 if (camOK) (async () => {
-  setStatus("Loading hand tracking…");
+  setStatus("Loading the simulation…");
   try {
-    fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-    try { landmarker = await makeLandmarker("GPU"); }
-    catch (e) { console.warn("GPU tracking failed, using CPU", e); landmarker = await makeLandmarker("CPU"); }
+    if (typeof WebAssembly !== "object") throw new Error("no WebAssembly");
+    const modelP = loadModel();
+    await loadMediaPipe();
+    modelBuf = await modelP;
+    D.mp = "loaded";
+    fileset = await FilesetResolver.forVisionTasks(mpBase + "/wasm");
+    // Android GPUs often build the GPU tracker fine and then find no hands, so phones with Android start on CPU.
+    const order = ANDROID ? ["CPU", "GPU"] : ["GPU", "CPU"];
+    try { landmarker = await makeLandmarker(order[0]); }
+    catch (e) { noteErr(order[0] + " init", e); landmarker = await makeLandmarker(order[1]); }
+    D.mp = "ready";
     setStatus("");
   } catch (e) {
-    console.error("Hand tracking failed to load", e);
-    setStatus("Hand tracking couldn’t load. Check your connection and reload.");
+    noteErr("tracking", e);
+    D.mp = "failed";
+    setStatus("Your hands got lost in the simulation. Check your connection and reload.");
   }
 })();
 
@@ -524,19 +669,35 @@ function stepPhysics(dt){
 
 /* ---------------- Loop ---------------- */
 let lastVT = -1, lastT = performance.now(), frameAvg = 1/60, frameCount = 0;
+let lastDet = 0, lastTs = 0, detAvg = 0, frames = 0, fpsT = performance.now();
 const hand = new Float32Array(4), grab = new Float32Array(4), amt = new Float32Array(2), seed = new Float32Array(2);
 
 function frame(now){
   requestAnimationFrame(frame);
   if (video.readyState >= 2) {
-    if (landmarker && video.currentTime !== lastVT) {
-      lastVT = video.currentTime;
-      try { processHands(landmarker.detectForVideo(video, now)); detectErrors = 0; }
-      catch (e) { if (++detectErrors >= 5) { console.warn("tracking errors, switching to CPU", e); switchToCPU(); } }
+    // slow trackers (phones on CPU) run at most ~every 2x their own cost, so drawing stays smooth
+    const gap = Math.min(120, detAvg * 1.5);
+    if (landmarker && now - lastDet >= gap && (video.currentTime !== lastVT || now - lastDet > 100)) {   // some browsers never move currentTime on a live camera
+      lastVT = video.currentTime; lastDet = now;
+      const ts = Math.max(Math.round(now), lastTs + 1); lastTs = ts;
+      const t0 = performance.now();
+      try {
+        const res = landmarker.detectForVideo(video, ts);
+        processHands(res); detectErrors = 0;
+        D.hands = (res.landmarks || []).length;
+      }
+      catch (e) { noteErr("detect", e); if (++detectErrors >= 5) switchToCPU(); }
+      const dms = performance.now() - t0;
+      detAvg = detAvg ? detAvg*0.9 + dms*0.1 : dms;
+      D.detMs = detAvg.toFixed(1);
     }
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-  }
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video); }
+    catch (e) { noteErr("texture", e); }
+    D.video = video.videoWidth + "x" + video.videoHeight + " rs" + video.readyState;
+  } else if (camOK) D.video = "waiting rs" + video.readyState;
+  frames++;
+  if (now - fpsT > 1000) { D.fps = frames; frames = 0; fpsT = now; }
   const rawDt = (now - lastT)/1000;
   let dt = Math.min(rawDt, 1/20); lastT = now;
   // drop resolution if the phone can't keep up

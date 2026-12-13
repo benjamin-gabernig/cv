@@ -45,12 +45,13 @@
     .panel{padding:44px 26px 28px;border-radius:24px;width:90vw}
   }
   @media (max-width:720px){
-    .panel.combined{grid-template-columns:1fr;row-gap:24px;align-items:start;padding:52px 24px 28px}
-    .combined .close{position:sticky;top:8px;justify-self:end;margin:-42px -12px -26px 0;z-index:3;background:#000;border-radius:50%}
+    .panel.combined{grid-template-columns:1fr;row-gap:36px;align-items:start;padding:16px 26px 32px}
+    .combined .close{position:sticky;top:6px;justify-self:end;width:64px;height:64px;font:900 48px/1 system-ui,-apple-system,sans-serif;margin:0 -14px -40px 0;z-index:3;background:#000;border-radius:50%;display:flex;align-items:center;justify-content:center}
     .divider{height:1px}
     .gesture{max-height:30vh;margin-top:20px}
-    .panel h2{font-size:19px}
-    .panel p{font-size:12px}
+    .panel h2{font-size:20px;margin-bottom:16px}
+    .panel p{font-size:12.5px;line-height:1.75}
+    .combined .escape{margin-top:30px}
   }
   @media (max-height:640px){ .panel svg{max-height:52vh} }
   .panel h2{color:#fff;font:700 21px/1.2 system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;margin:0 0 14px}

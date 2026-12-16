@@ -10,6 +10,22 @@
   html, body { height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
   body { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; cursor: grab; touch-action: none; }
+  #hint {
+    position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 8px);
+    display: flex; align-items: center; gap: 10px;
+    padding: 0;
+    color: rgba(255,255,255,0.5);
+    font: 500 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+    opacity: 0; pointer-events: none;
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  #hint.show { opacity: 1; transform: translate(-50%, 0); }
+  #hint svg { width: 18px; height: 18px; flex: none; }
+  #hint .nudge { animation: nudge 1.8s ease-in-out infinite; transform-origin: center; }
+  @keyframes nudge { 0%,100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { #hint .nudge { animation: none; } }
   #err { position: fixed; inset: auto 16px 16px; color: #fdd300; font: 13px/1.4 -apple-system, system-ui, sans-serif; white-space: pre-wrap; }
   body.dragging canvas { cursor: grabbing; }
 </style>
@@ -55015,6 +55031,13 @@ exports.createCanvasElement = createCanvasElement;
 </head>
 <body>
 <div id="err"></div>
+<div id="hint" aria-live="polite">
+  <svg class="nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="ico-mouse" d="M12 3a5 5 0 0 1 5 5v8a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM12 7v3"/>
+    <path class="ico-touch" style="display:none" d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.7-2.3L4.3 16a1.5 1.5 0 0 1 2.3-1.9L9 16.5M3 6h3M15 3l-1.5 1.5"/>
+  </svg>
+  <span id="hint-text">Move to explore</span>
+</div>
 <script>
 window.addEventListener('error', e => { document.getElementById('err').textContent = 'Error: ' + e.message; });
 if (!window.THREE) document.getElementById('err').textContent = 'three.js did not load.';
@@ -55189,7 +55212,7 @@ card.add(new THREE.Mesh(edgeGeo, [hidden, edgeMat]));
 // mouse: position across the screen turns the card 360°, drag adds spin
 // touch: drag to turn, flick to spin, then it settles on the nearest side
 const TAU = Math.PI * 2;
-const target = { x: 0, y: 0 }, current = { x: 0, y: 0 };
+const target = { x: 0, y: 0 }, current = { x: 0.35, y: -1.6 };   // starts angled, swings in
 let spinOffset = 0, dragging = false, lastX = 0, lastY = 0, velocity = 0, pointerInside = false, touchMode = isTouch;
 
 function fromPointer(cx, cy) {
@@ -55225,6 +55248,33 @@ document.addEventListener('pointerleave', () => { pointerInside = false; });
 document.addEventListener('mouseleave', () => { pointerInside = false; });
 
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fitCamera(); });
+
+// ---------- hint: tells people they can move the card ----------
+const hint = document.getElementById('hint');
+let interacted = false, lastInteraction = performance.now(), hintTimer = null;
+if (isTouch) {
+  document.getElementById('hint-text').textContent = 'Drag to turn';
+  hint.querySelector('.ico-mouse').style.display = 'none';
+  hint.querySelector('.ico-touch').style.display = '';
+}
+setTimeout(() => { if (!interacted) hint.classList.add('show'); }, 600);
+function markInteraction() {
+  interacted = true;
+  lastInteraction = performance.now();
+  hint.classList.remove('show');
+  clearTimeout(hintTimer);
+  // bring the hint back after a while of doing nothing
+  hintTimer = setTimeout(() => { if (!dragging) hint.classList.add('show'); }, 10000);
+}
+addEventListener('pointerdown', markInteraction);
+let moved = 0, lastMX = null;
+addEventListener('pointermove', e => {
+  if (dragging) return markInteraction();
+  if (e.pointerType !== 'mouse') return;
+  if (lastMX !== null) moved += Math.abs(e.clientX - lastMX);
+  lastMX = e.clientX;
+  if (moved > 120) { moved = 0; markInteraction(); }
+});
 
 // ---------- phone tilt (motion sensor) ----------
 // moving the phone tilts the card a little; the first reading is the "rest" position
@@ -55277,12 +55327,15 @@ renderer.setAnimationLoop(() => {
   if (touchMode && !dragging && Math.abs(velocity) < 0.01) {
     // settle on whichever side faces you (front or back), with a slow sway
     const nearest = Math.round(target.y / Math.PI) * Math.PI;
-    target.y += (nearest + Math.sin(t * 0.6) * 0.18 - target.y) * 0.04;
-    target.x += (Math.sin(t * 0.8) * 0.08 - target.x) * 0.04;
+    const amp = interacted ? 0.18 : 0.55;      // wide "look, I'm 3D" sway until touched
+    target.y += (nearest + Math.sin(t * 0.7) * amp - target.y) * 0.04;
+    target.x += (Math.sin(t * 0.9) * (interacted ? 0.08 : 0.16) - target.x) * 0.04;
   } else if (!touchMode && !pointerInside && !dragging) {
     const nearest = Math.round(target.y / TAU) * TAU;
-    target.y += (nearest + Math.sin(t * 0.6) * 0.22 - target.y) * 0.03;
-    target.x += (Math.sin(t * 0.8) * 0.1 - target.x) * 0.03;
+    const idle = performance.now() - lastInteraction > 4000;
+    const amp = (!interacted || idle) ? 0.55 : 0.22;   // wide sway invites the user to move
+    target.y += (nearest + Math.sin(t * 0.7) * amp - target.y) * 0.03;
+    target.x += (Math.sin(t * 0.9) * ((!interacted || idle) ? 0.16 : 0.1) - target.x) * 0.03;
   }
 
   current.x += (target.x - current.x) * 0.08;

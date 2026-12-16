@@ -40,8 +40,8 @@
   #hint {
     position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
     color: rgba(255,255,255,0.45);
-    font: 500 12px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
-    letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+    font: 400 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: 0.01em; white-space: nowrap;
     transition: opacity .6s ease; pointer-events: none;
   }
   #hint.hide { opacity: 0; }
@@ -55082,7 +55082,7 @@ exports.createCanvasElement = createCanvasElement;
 
 <div class="layout">
   <section class="stage" id="stage" aria-label="3D view of the book First Half">
-    <div id="hint">Drag to turn · Stroke the fur</div>
+    <div id="hint">Drag to turn</div>
   </section>
 
   <aside class="panel">
@@ -55114,7 +55114,6 @@ window.addEventListener('error', e => { document.getElementById('err').textConte
 (() => {
 const stage = document.getElementById('stage');
 const isTouch = matchMedia('(pointer: coarse)').matches;
-if (isTouch) document.getElementById('hint').textContent = 'Drag to turn · Touch the fur';
 
 // ---------- renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });

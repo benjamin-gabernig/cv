@@ -15,10 +15,8 @@ html,body{background:#000;color:#fff}
 body{font-family:'NHD',"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wrap{max-width:1320px;margin:0 auto;padding:clamp(24px,5vw,64px) clamp(20px,5vw,72px) 56px}
-.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:clamp(24px,4vw,44px);font-size:13px;color:rgba(255,255,255,.65);text-decoration:none;transition:color .2s}
-.back span{transition:transform .25s}
+.back{display:inline-flex;align-items:center;gap:7px;margin-bottom:clamp(24px,4vw,44px);font-size:13px;color:rgba(255,255,255,.65);text-decoration:none}
 .back:hover{color:#fff}
-.back:hover span{transform:translateX(-3px)}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 h1{font-weight:700;font-size:clamp(36px,6.4vw,84px);letter-spacing:-.035em;line-height:.95}
 .sub{margin-top:12px;font-size:clamp(12px,1.2vw,15px);color:rgba(255,255,255,.7)}
@@ -50,31 +48,52 @@ h1{font-weight:700;font-size:clamp(36px,6.4vw,84px);letter-spacing:-.035em;line-
 
 /* timeline */
 .tl{margin-top:clamp(32px,4.5vw,52px);user-select:none;-webkit-user-select:none}
-.tl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
-.tl-head #mo{color:#fff;font-variant-numeric:tabular-nums}
-#track{position:relative;height:82px;touch-action:none;cursor:ew-resize;outline:none}
+.tl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.tl-head #mo{font-variant-numeric:tabular-nums}
+#track{position:relative;height:112px;touch-action:none;cursor:pointer;outline:none}
 .seg{position:absolute;top:0;bottom:0}
-.seg .code,.seg .yr{position:absolute;left:0;white-space:nowrap;font-size:10px;line-height:1;letter-spacing:.08em}
-.seg .code{top:0;font-weight:500;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.seg .yr{top:14px;color:rgba(255,255,255,.35);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.seg.nolbl .code,.seg.nolbl .yr{visibility:hidden}
-.seg.rt .code,.seg.rt .yr{left:auto;right:0;text-align:right}
-.seg i{position:absolute;left:0;right:2px;top:34px;height:6px;border-radius:1px;background:#fff;opacity:.14;transition:opacity .2s,height .2s,top .2s}
-.seg.past i{opacity:.42}
-.seg.cur i{opacity:1;top:32px;height:10px}
-.seg.cur .code{color:#fff}
-.seg.cur .yr{color:rgba(255,255,255,.75)}
-.seg.hl i{opacity:1}
-.seg.hl .code{color:#fff}
-#track.hlmode .seg:not(.hl) i{opacity:.08}
-.tk{position:absolute;top:50px;width:1px;height:4px;background:rgba(255,255,255,.22)}
-.tk.big{height:8px;background:rgba(255,255,255,.5)}
+.seg .lb{position:absolute;left:0;top:34px;white-space:nowrap;font-size:11px;line-height:1;color:rgba(255,255,255,.45);transition:color .2s}
+.seg .lb b{font-weight:500;letter-spacing:.08em;margin-right:5px;color:rgba(255,255,255,.7);transition:color .2s}
+.seg.nolbl .lb{visibility:hidden}
+.seg.rt .lb{left:auto;right:3px}
+.seg i{position:absolute;left:0;right:3px;top:54px;height:12px;border-radius:3px;background:#fff;opacity:.12;transition:opacity .25s,top .25s,height .25s,box-shadow .25s;overflow:hidden}
+.seg.past i{opacity:.36}
+.seg.cur i{opacity:1;top:51px;height:18px;box-shadow:0 0 22px rgba(255,255,255,.35)}
+.seg.cur .lb,.seg.hl .lb{color:#fff}
+.seg.cur .lb b,.seg.hl .lb b{color:#fff}
+.seg.hl i{opacity:.9}
+#track.hlmode .seg:not(.hl):not(.cur) i{opacity:.07}
+/* compressed childhood: a cut in the long first bar */
+.seg i .cut{position:absolute;top:-4px;bottom:-4px;width:7px;background:#000;transform:skewX(-22deg)}
+.seg i em{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:9px;letter-spacing:.04em;color:#000;white-space:nowrap;opacity:.75}
+.tk{position:absolute;top:78px;width:1px;height:4px;background:rgba(255,255,255,.2)}
+.tk.big{height:8px;background:rgba(255,255,255,.45)}
 .tk b{position:absolute;top:13px;left:0;transform:translateX(-50%);font-weight:400;font-size:10px;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .tk.first b{transform:none}
-#head{position:absolute;top:26px;height:30px;width:1px;background:#fff;pointer-events:none}
-#head::after{content:"";position:absolute;left:50%;top:9px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #000}
-#track:focus-visible #head::after{box-shadow:0 0 0 3px #000,0 0 0 5px rgba(255,255,255,.6)}
-.hint{margin-top:6px}
+.tk.last b{transform:translateX(-100%)}
+#head,#ghost{position:absolute;top:22px;height:62px;width:1px;pointer-events:none}
+#head{background:#fff;z-index:2}
+#head::after{content:"";position:absolute;left:50%;top:32px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#000;box-shadow:0 0 0 2px #fff}
+#head span,#ghost span{position:absolute;top:-22px;left:0;transform:translateX(-50%);padding:4px 8px;border-radius:99px;font-size:11px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#head span{background:#fff;color:#000;font-weight:500}
+#ghost{background:rgba(255,255,255,.4);opacity:0;transition:opacity .15s}
+#ghost span{background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#ghost.on{opacity:1}
+#track:focus-visible #head span{box-shadow:0 0 0 2px #000,0 0 0 4px rgba(255,255,255,.7)}
+/* stops */
+.stops{display:flex;align-items:center;gap:10px;margin-top:10px}
+.stops .nav{flex:none;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);display:grid;place-items:center;font-size:16px;transition:background .2s,color .2s}
+.stops .nav:hover{background:#fff;color:#000}
+.stops .nav:disabled{opacity:.25;pointer-events:none}
+#chips{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;display:flex;align-items:baseline;gap:6px;padding:9px 13px;border-radius:99px;font-size:12px;line-height:1;color:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transition:background .2s,color .2s,box-shadow .2s}
+#chips button b{font-weight:500;letter-spacing:.08em;color:#fff}
+#chips button span{font-variant-numeric:tabular-nums}
+#chips button:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+#chips button.on{background:#fff;color:rgba(0,0,0,.6);box-shadow:none}
+#chips button.on b{color:#000}
+.hint{margin-top:12px}
 
 /* mix */
 .mix{margin-top:clamp(44px,6vw,72px)}
@@ -98,6 +117,9 @@ footer a:hover{text-decoration:underline}
   .ctrl{justify-content:space-between}
   #mix{grid-template-columns:1fr}
   .tk.big:not(.lab8) b{display:none}
+  .seg i em{display:none}
+  .tk.cz b{display:none}
+  .stops .nav{width:36px;height:36px}
   #year{font-size:30px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -105,7 +127,7 @@ footer a:hover{text-decoration:underline}
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="reflections.html"><span>←</span> Reflections</a>
+  <a class="back" href="reflections.html"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10h-13M9 4.5 3.5 10 9 15.5"/></svg> Back</a>
   <header>
     <div>
       <h1>Personal Cultural Identity</h1>
@@ -133,9 +155,15 @@ footer a:hover{text-decoration:underline}
   <section class="tl">
     <div class="tl-head lbl"><span>My life, month by month</span><span id="mo"></span></div>
     <div id="track" tabindex="0" role="slider" aria-label="Point in my life" aria-valuemin="1">
-      <div id="head"></div>
+      <div id="ghost"><span></span></div>
+      <div id="head"><span></span></div>
     </div>
-    <p class="hint lbl">Move along the line, or tap a country</p>
+    <div class="stops">
+      <button class="nav" id="prev" aria-label="Previous stop">←</button>
+      <div id="chips" role="list"></div>
+      <button class="nav" id="next" aria-label="Next stop">→</button>
+    </div>
+    <p class="hint lbl">Click or drag on the line, or step through the stops</p>
   </section>
 
   <section class="mix">
@@ -207,37 +235,67 @@ document.getElementById('oc').style.flex = asp(MAP.oc) + ' 1 0';
 document.querySelector('.maps').style.setProperty('--mw', ((asp(MAP.eu) + asp(MAP.oc)) * 380 + 40) + 'px');
 const tags = c => document.querySelectorAll(`[data-tag="${c}"]`);
 
-/* timeline */
-const track = document.getElementById('track'), head = document.getElementById('head');
-S.forEach(s => {
+/* timeline: the long childhood is compressed so the moving years get room */
+const track = document.getElementById('track'), head = document.getElementById('head'), ghost = document.getElementById('ghost');
+const SPLIT = S[0].b + 1, P = 0.2;
+const xOf = m => m <= SPLIT ? m / SPLIT * P : P + (m - SPLIT) / (TOTAL - SPLIT) * (1 - P);
+const mOf = f => f <= P ? f / P * SPLIT : SPLIT + (f - P) / (1 - P) * (TOTAL - SPLIT);
+const pct = m => (xOf(m) * 100) + '%';
+S.forEach((s, n) => {
   const d = document.createElement('div');
   d.className = 'seg'; d.dataset.c = s.c;
-  d.style.left = (s.a / TOTAL * 100) + '%';
-  d.style.width = ((s.b - s.a + 1) / TOTAL * 100) + '%';
-  d.innerHTML = `<span class="code">${s.c}</span><span class="yr">${START_Y + Math.floor(s.a / 12)}</span><i></i>`;
+  d.style.left = pct(s.a);
+  d.style.width = `calc(${pct(s.b + 1)} - ${pct(s.a)})`;
+  const yA = START_Y + Math.floor(s.a / 12);
+  d.innerHTML = `<span class="lb"><b>${s.c}</b>${yA}</span><i>${n === 0 ? '<em>23 yrs, compressed</em><span class="cut" style="right:18%"></span>' : ''}</i>`;
+  d.addEventListener('pointerenter', () => { if (!dragging) hlSeg = s; });
   s.el = d; track.appendChild(d);
 });
+let hlSeg = null, dragging = false;
 track.setAttribute('aria-valuemax', TOTAL);
-for (let y = START_Y; y <= START_Y + TOTAL / 12; y++) {
-  const t = document.createElement('span'), off = y - START_Y;
-  t.className = 'tk' + (off % 4 === 0 ? ' big' : '') + (off % 8 === 0 ? ' lab8' : '') + (off === 0 ? ' first' : '');
-  t.style.left = (off * 12 / TOTAL * 100) + '%';
-  if (off % 4 === 0) t.innerHTML = `<b>${y}</b>`;
+const lastY = START_Y + Math.floor((TOTAL - 1) / 12);
+for (let y = START_Y; y <= lastY; y++) {
+  const m = (y - START_Y) * 12, off = y - START_Y, detail = m >= SPLIT - 11;
+  if (!detail && off % 4) continue;
+  const t = document.createElement('span');
+  const lab = detail ? (y % 2 === 0) : (off % 8 === 0);
+  t.className = 'tk' + (lab ? ' big lab8' : (detail ? '' : ' big')) + (off === 0 ? ' first' : '') + (y === lastY ? ' last' : '') + (!detail && off ? ' cz' : '');
+  t.style.left = pct(Math.max(m, 0));
+  if (lab || y === lastY) t.innerHTML = `<b>${y}</b>`;
   track.appendChild(t);
 }
 // a label shows only when it has room and doesn't collide with the current one
 function layoutLabels(cur) {
-  const W = track.clientWidth, px = m => m / TOTAL * W, LW = 34;
+  const W = track.clientWidth, px = m => xOf(m) * W, LW = 58;
   const start = t => Math.min(px(t.a), W - LW);
   const cx = start(cur);
   S.forEach(t => {
-    const x = start(t), w = px(t.b - t.a + 1);
+    const x = start(t), w = px(t.b + 1) - px(t.a);
     const room = t === cur || (w >= LW && (x + LW <= cx || x >= cx + LW));
     t.el.classList.toggle('nolbl', !room);
     t.el.classList.toggle('rt', px(t.a) + LW > W);
   });
 }
 addEventListener('resize', () => render());
+
+/* stops: one chip per stay */
+const chips = document.getElementById('chips');
+const yy = m => String(START_Y + Math.floor(m / 12));
+S.forEach((s, n) => {
+  const b = document.createElement('button');
+  b.setAttribute('role', 'listitem');
+  const a = yy(s.a), e = yy(s.b);
+  b.innerHTML = `<b>${s.c}</b><span>${a === e ? a : a + '–' + e.slice(2)}</span>`;
+  b.title = `${C[s.c][0]}, ${label(s.a)} – ${label(s.b)}`;
+  b.addEventListener('click', () => goStint(n));
+  b.addEventListener('mouseenter', () => hl(s.c));
+  b.addEventListener('mouseleave', () => hl(null));
+  s.chip = b; chips.appendChild(b);
+});
+const stintIndex = () => S.indexOf(stintAt(pos));
+function goStint(n) { n = Math.max(0, Math.min(S.length - 1, n)); const s = S[n]; setPos(n === 0 ? s.a : s.a + Math.min(6, Math.floor((s.b - s.a) / 2))); }
+document.getElementById('prev').addEventListener('click', () => goStint(stintIndex() - 1));
+document.getElementById('next').addEventListener('click', () => goStint(stintIndex() + 1));
 
 /* mix list */
 const mix = document.getElementById('mix'), rows = {};
@@ -260,9 +318,16 @@ function render() {
   document.getElementById('place').textContent = C[cur][0];
   document.getElementById('when').textContent = `${label(s.a)} – ${label(s.b)} · ${dur(s.b - s.a + 1)}`;
   document.getElementById('year').textContent = START_Y + Math.floor(pos / 12);
-  document.getElementById('mo').textContent = `${label(pos)} · month ${lived} of ${TOTAL}`;
+  document.getElementById('mo').textContent = `month ${lived} of ${TOTAL}`;
   document.getElementById('mixcap').textContent = lived === TOTAL ? `${TOTAL} months, as of 2024` : `after ${dur(lived)}`;
-  head.style.left = ((pos + .5) / TOTAL * 100) + '%';
+  head.style.left = pct(pos + .5);
+  head.querySelector('span').textContent = label(pos);
+  const si = S.indexOf(s);
+  S.forEach(t => t.chip.classList.toggle('on', t === s));
+  const c = s.chip;
+  if (c.offsetLeft < chips.scrollLeft || c.offsetLeft + c.offsetWidth > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = c.offsetLeft - chips.clientWidth / 2 + c.offsetWidth / 2;
+  document.getElementById('prev').disabled = si === 0;
+  document.getElementById('next').disabled = si === S.length - 1;
   track.setAttribute('aria-valuenow', lived);
   track.setAttribute('aria-valuetext', `${label(pos)}, ${C[cur][0]}`);
   S.forEach(t => { t.el.classList.toggle('cur', t === s); t.el.classList.toggle('past', t.b < pos && t !== s); });
@@ -295,22 +360,34 @@ function jumpTo(c) {
 }
 
 /* drag + keys */
-const fromX = x => { const r = track.getBoundingClientRect(); return (x - r.left) / r.width * TOTAL; };
-track.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) setPos(fromX(e.clientX)); });
+const fromX = x => { const r = track.getBoundingClientRect(); return mOf(Math.max(0, Math.min(1, (x - r.left) / r.width))); };
+const clampM = m => Math.max(0, Math.min(TOTAL - 1, Math.floor(m)));
+track.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || dragging) return;
+  const m = clampM(fromX(e.clientX));
+  ghost.style.left = pct(m + .5); ghost.querySelector('span').textContent = label(m);
+  ghost.classList.toggle('on', m !== pos);
+});
+track.addEventListener('pointerleave', () => ghost.classList.remove('on'));
 track.addEventListener('pointerdown', e => {
-  stop(); track.setPointerCapture(e.pointerId); setPos(fromX(e.clientX));
-  const mv = ev => setPos(fromX(ev.clientX));
-  const up = () => { track.removeEventListener('pointermove', mv); track.removeEventListener('pointerup', up); track.removeEventListener('pointercancel', up); };
+  dragging = true; ghost.classList.remove('on');
+  track.setPointerCapture(e.pointerId); setPos(clampM(fromX(e.clientX)));
+  const mv = ev => setPos(clampM(fromX(ev.clientX)));
+  const up = () => { dragging = false; track.removeEventListener('pointermove', mv); track.removeEventListener('pointerup', up); track.removeEventListener('pointercancel', up); };
   track.addEventListener('pointermove', mv); track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
 });
 track.addEventListener('keydown', e => {
   const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 12, PageDown: -12 }[e.key];
-  if (k) { e.preventDefault(); stop(); setPos(pos + k * (e.shiftKey ? 12 : 1)); }
+  if (k) { e.preventDefault(); setPos(pos + k * (e.shiftKey ? 12 : 1)); }
+  if (e.key === '[' || e.key === ']') { e.preventDefault(); goStint(stintIndex() + (e.key === ']' ? 1 : -1)); }
   if (e.key === 'Home') { e.preventDefault(); stop(); setPos(0); }
   if (e.key === 'End') { e.preventDefault(); stop(); setPos(TOTAL - 1); }
 });
 
 function stop() {}
+// deep link: culturalidentity.html#2019-03 opens at that month
+const hm = /^#(\d{4})-(\d{2})$/.exec(location.hash);
+if (hm) pos = Math.max(0, Math.min(TOTAL - 1, idx(hm[1] + '-' + hm[2])));
 render();
 </script>
 </body>

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personal Cultural Identity</title>
+<meta name="description" content="Benjamin Gabernig — Personal Cultural Identity. 33 years, 8 countries.">
+<style>
+@font-face{font-family:'NHD';font-weight:300;src:local('NeueHaasDisplay-Light'),local('Neue Haas Grotesk Display Pro 45 Light'),local('HelveticaNeue-Light')}
+@font-face{font-family:'NHD';font-weight:400;src:local('NeueHaasDisplay-Roman'),local('Neue Haas Grotesk Display Pro 55 Roman'),local('HelveticaNeue')}
+@font-face{font-family:'NHD';font-weight:500;src:local('NeueHaasDisplay-Mediu'),local('NeueHaasDisplay-Medium'),local('Neue Haas Grotesk Display Pro 65 Medium'),local('HelveticaNeue-Medium')}
+@font-face{font-family:'NHD';font-weight:700;src:local('NeueHaasDisplay-Bold'),local('Neue Haas Grotesk Display Pro 75 Bold'),local('HelveticaNeue-Bold')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;color:#fff}
+body{font-family:'NHD',"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(24px,5vw,64px) clamp(20px,5vw,72px) 56px}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:clamp(24px,4vw,44px);font-size:13px;color:rgba(255,255,255,.65);text-decoration:none;transition:color .2s}
+.back span{transition:transform .25s}
+.back:hover{color:#fff}
+.back:hover span{transform:translateX(-3px)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+h1{font-weight:700;font-size:clamp(36px,6.4vw,84px);letter-spacing:-.035em;line-height:.95}
+.sub{margin-top:12px;font-size:clamp(12px,1.2vw,15px);color:rgba(255,255,255,.7)}
+.sub span{margin:0 .5em;opacity:.5}
+.logo{width:32px;height:32px;mix-blend-mode:screen;flex:none;margin-top:8px}
+.lbl{font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.5)}
+
+/* readout */
+.now{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:clamp(36px,5vw,60px)}
+.where{min-width:0}
+.where .lbl{display:block;margin-bottom:6px}
+#place{display:block;font-weight:700;font-size:clamp(40px,7vw,96px);letter-spacing:-.04em;line-height:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#when{display:block;margin-top:10px;font-size:clamp(13px,1.3vw,16px);color:rgba(255,255,255,.7)}
+.ctrl{display:flex;align-items:center;gap:16px;flex:none}
+#year{font-weight:500;font-size:clamp(28px,3.6vw,48px);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+
+/* maps */
+.maps{display:flex;gap:clamp(14px,3vw,40px);margin-top:clamp(28px,4vw,44px);align-items:flex-end;max-width:var(--mw,100%)}
+.map{position:relative}
+.map .lbl{position:absolute;left:0;top:0}
+.map svg{display:block;width:100%;height:auto}
+.map circle{fill:#fff;opacity:.13;transition:opacity .35s,r .35s}
+.map circle.v{opacity:.42}
+.map circle.cur{opacity:1}
+.map circle.hl{opacity:1}
+.map circle[data-c]{cursor:pointer}
+.map .tag{font-size:11px;fill:#fff;opacity:0;transition:opacity .3s;pointer-events:none;font-family:inherit}
+.map .tag.on{opacity:1}
+
+/* timeline */
+.tl{margin-top:clamp(32px,4.5vw,52px);user-select:none;-webkit-user-select:none}
+.tl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.tl-head #mo{color:#fff;font-variant-numeric:tabular-nums}
+#track{position:relative;height:82px;touch-action:none;cursor:ew-resize;outline:none}
+.seg{position:absolute;top:0;bottom:0}
+.seg .code,.seg .yr{position:absolute;left:0;white-space:nowrap;font-size:10px;line-height:1;letter-spacing:.08em}
+.seg .code{top:0;font-weight:500;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.seg .yr{top:14px;color:rgba(255,255,255,.35);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.seg.nolbl .code,.seg.nolbl .yr{visibility:hidden}
+.seg.rt .code,.seg.rt .yr{left:auto;right:0;text-align:right}
+.seg i{position:absolute;left:0;right:2px;top:34px;height:6px;border-radius:1px;background:#fff;opacity:.14;transition:opacity .2s,height .2s,top .2s}
+.seg.past i{opacity:.42}
+.seg.cur i{opacity:1;top:32px;height:10px}
+.seg.cur .code{color:#fff}
+.seg.cur .yr{color:rgba(255,255,255,.75)}
+.seg.hl i{opacity:1}
+.seg.hl .code{color:#fff}
+#track.hlmode .seg:not(.hl) i{opacity:.08}
+.tk{position:absolute;top:50px;width:1px;height:4px;background:rgba(255,255,255,.22)}
+.tk.big{height:8px;background:rgba(255,255,255,.5)}
+.tk b{position:absolute;top:13px;left:0;transform:translateX(-50%);font-weight:400;font-size:10px;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tk.first b{transform:none}
+#head{position:absolute;top:26px;height:30px;width:1px;background:#fff;pointer-events:none}
+#head::after{content:"";position:absolute;left:50%;top:9px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #000}
+#track:focus-visible #head::after{box-shadow:0 0 0 3px #000,0 0 0 5px rgba(255,255,255,.6)}
+.hint{margin-top:6px}
+
+/* mix */
+.mix{margin-top:clamp(44px,6vw,72px)}
+.mix-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:12px}
+.mix-head b{font-weight:500;font-size:clamp(18px,1.8vw,22px);letter-spacing:-.02em}
+#mix{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,72px)}
+#mix li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 12px;padding:14px 0 12px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;transition:opacity .25s}
+#mix .nm{font-weight:500;font-size:clamp(17px,1.7vw,22px);letter-spacing:-.02em}
+#mix .pc{font-weight:700;font-size:clamp(20px,2vw,26px);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#mix .du{grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.5)}
+#mix .bar{grid-column:1/-1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+#mix .bar i{display:block;height:100%;background:#fff;border-radius:2px;width:0;transition:width .3s}
+#mix li.zero{opacity:.3}
+#mix li.cur .nm::after{content:" ●";font-size:.6em;vertical-align:middle}
+#mix.hlmode li:not(.hl){opacity:.3}
+footer{margin-top:clamp(48px,7vw,88px);padding-top:20px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:16px;font-size:12px;color:rgba(255,255,255,.5)}
+footer a{color:#fff;text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media (max-width:720px){
+  .now{flex-direction:column;align-items:stretch;gap:18px}
+  .ctrl{justify-content:space-between}
+  #mix{grid-template-columns:1fr}
+  .tk.big:not(.lab8) b{display:none}
+  #year{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="reflections.html"><span>←</span> Reflections</a>
+  <header>
+    <div>
+      <h1>Personal Cultural Identity</h1>
+      <p class="sub">Benjamin Gabernig<span>|</span>Son of the South<span>|</span>as of 2024</p>
+    </div>
+    <img class="logo" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAABuCAYAAADGWyb7AAABY2lDQ1BrQ0dDb2xvclNwYWNlRGlzcGxheVAzAAAokX2QsUvDUBDGv1aloHUQHRwcMolDlJIKuji0FURxCFXB6pS+pqmQxkeSIgU3/4GC/4EKzm4Whzo6OAiik+jm5KTgouV5L4mkInqP435877vjOCA5bnBu9wOoO75bXMorm6UtJfWMBL0gDObxnK6vSv6uP+P9PvTeTstZv///jcGK6TGqn5QZxl0fSKjE+p7PJe8Tj7m0FHFLshXyieRyyOeBZ71YIL4mVljNqBC/EKvlHt3q4brdYNEOcvu06WysyTmUE1jEDjxw2DDQhAId2T/8s4G/gF1yN+FSn4UafOrJkSInmMTLcMAwA5VYQ4ZSk3eO7ncX3U+NtYMnYKEjhLiItZUOcDZHJ2vH2tQ8MDIEXLW54RqB1EeZrFaB11NguASM3lDPtlfNauH26Tww8CjE2ySQOgS6LSE+joToHlPzA3DpfAEDp2ITpJYOWwAAAARjSUNQDA0AAW4D4+8AAAA4ZVhJZk1NACoAAAAIAAGHaQAEAAAAAQAAABoAAAAAAAKgAgAEAAAAAQAAAG6gAwAEAAAAAQAAAG4AAAAAdO87gwAAAZ9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6ZXhpZj0iaHR0cDovL25zLmFkb2JlLmNvbS9leGlmLzEuMC8iPgogICAgICAgICA8ZXhpZjpQaXhlbFhEaW1lbnNpb24+NDAwMDwvZXhpZjpQaXhlbFhEaW1lbnNpb24+CiAgICAgICAgIDxleGlmOlBpeGVsWURpbWVuc2lvbj4yMjUwPC9leGlmOlBpeGVsWURpbWVuc2lvbj4KICAgICAgPC9yZGY6RGVzY3JpcHRpb24+CiAgIDwvcmRmOlJERj4KPC94OnhtcG1ldGE+Cp930usAAAxHSURBVHgB7V1bbxRHFj7jscF3zM02l9gyRhgEEgtis2gDWSAheeIBbbKgjbThF/Ab9jfwwMuybyBlH9AuEiJsxAMQCRFYwGQhsFxssDEQLjb4fp89X43PUNP0eGa6q001VEnjrq6uqj7nfHXqdk6XE0SU4p8LMZNASczodeTOSMABF9Om4IBzwMVUAjEl22mcAy6mEogp2U7jHHAxlUBMyXYa54CLqQRiSrbTOAdcTCUQU7KdxjngYiqBmJLtNM4BF1MJxJRsp3F5gEskEpTgPPjZFIwCBybft5BKpdIuAgDQIv4gaeOuC6WlpVRVVUXVVdWUKIknmKB6YnKSBgYGaGRkhKanp61qk6WmqJHWWF9fT1u3blW/FcuXU0kiGUXbMEV2znoA3NjEBHV1d9HZs2fpypUrCsScBeb4gVGNa2xspP3799OBAweopaWFysrK5pgd868bHR2lS5cu0eHDh+nMmTM0PDxs/iUBajSqcatXr6bdu3fTunXrFGiihQHosqZIRUUFbd68mbZv20Y/X/+ZHjx8YAVtxiYnZaVl1NjQQMuWLaN58+apgRwDe5yD0F9eXk5LeQioqa2xhp3QwIlWlSRLlJYlSzCmpYM8k/u4XYV+XJPJJJWUhBaXMRGEpkRaZYaieE4iM+THJRIaOGmVWFRk4sz9W4DGRSI56NR5y5FlTpNDA5cBiDUtE2cWbGM0rFTBm85f2PrClg8NXFgC4lAejVB+ttBrFLh4zyFzQyI7QfPnz8+daY6fGANuamqKxsfHCVcEm7qVoDIVHgBcTU0NYU1XbIhqyDAG3CTv6z1+/Ji6urpobGzsvRjjROhYCixatIiwnVes1gn4xQKeLz8WXX/Nl6nQ59gOAoCLFy9WjGLh+r4EbCqgN+nu7qbnz5+/801no3uVWKCiZW7cuJE2bdpE2Lu0adFaTCPCPmsD7wStWbOGWltbqbKykp48eUIXLlyg9vZ2ZTHwqw9WBFgU7t+/T7du3aIXL15EAnJg4NCNeLsB6VrANFoouhi/fH4M25aGcW3hwoUKuL1799KePXto6dKlahiYYKuBl3ehf5qXDcPDQ9T9sIv+9c8T9N0/vuPh46Fx21ngTWY/wiUNkxT84hC8DUvuce3r66NHjx6pa3V1tQIPdkZMUsAr8viFugULqH5pvQKro7ODte45DRm2KhibnPgxEIc0aWxCqwCCK7o9mHXu3btHV69epZcvX2Y0TUCT8rhKHM/Q63y0YiWtbWujWgbSdPjggYNAIWgBAvcAQL8HeBirMHbp6VJWrnimA5gsK+VZaLkaMpDHZHDA5ZCmDh7imC3LGlWKIF0PUkYHF70pNws9m5F44DHOyNstqcQLgJCVSccGeipb/AKS5MVV5eC8cC8CeObhevM2p3FvZJEVU4KHumRCtnbpWpXJwtkFND0tEzcYccDlECY0KqNxOfLkSpZyADEdzwY9V7li0h1ws0hLtKqEXQyTZbCAv7Hu+xUDSFIGuqdCIhq3PgecHwKetCQvxisrq/LuUwpomR4W4x3jZl7fiBxwHpD0W+nysANUXVHJwM3TH/vG02UwNiZofGKclxCDNMbLCdPBAZdHotCi5o+aaONvNtEi3jzPF0TrsPb75eYvdO3KNerv789XrOjnbjkwi8hK2eWwtXUVff2nr+nTHZ+qjWZkHxoaor7ePhocHGCtmiCa5s5QzSj5IY9zIwzanTt36MSJE3Sl/SqNRbD9Zxw42Kuam5tp1apVilHpbmaRj5WPwEcr8/A7dqeHQyz8RV+/ekUXL/6kPJrv/O8O9b7qpXG2PWbW4RjMEineiB6n3r5e6u3tVVtmUTBoFDiYPj7btYv+8u23yps5To6x6OL0RgbrQG1tLWFzGXy8YtBOnTpFR44cofZr15RWyU6KXg4g4V5+UYCGOo0CBxf0P371lXJDh6k/7kFsiQChs7OTTp48qb4jwNc7AFr/gkfGNp1nb2PQn4WNGwMOLujoHtevX69aqh8jYYmNsrxojR/dMFGJW0aujz6kPGgUwPzqMsWDMeCSpUmqZDuVdI+mCJyremYTMrpEWAZ00HSgvDTimYDnfWbq3uhyIIqFpilG89WTDwi9W8xXF57PVl8h5fPlMQocU5vvfdY+n03jhOiowZD3FHINDJxiVN88L+RtLo8xCQQGzqbWZ0wanops5jEwcIrH+PaMHoj8b/XuU4/7557b1HDAabRi8Mbsy+ZWqpHrG9Vp1+NYz2G2DAeg2QCUZ3L1fYmhRGPATUxO0Eve4oEnlACoM2+I3siq8dKqCx+gLVmyhBawt5Y3n04QnqGcXBHX69Hzho0bAy7FG63YWL148aJy0Y6S6LBM+5WfjV6YdZbz0R9r165VTrJ+5SVNgIX1O8pgbAEOIuGiffToUbWvt4v3LOEUil1z6yefLGP2BWI6QWla4EnuHmtq2bG1oV4dttPU1ETf/PkbPrclQefOnadnv/5Kg+yxrBx/BaOZ4tOpKZqanOaa5IF5CN9QaqhutE54+qJbqSivYEYhimg9nkyQznikl6FKIikqgQt63UK2w22kffv20e8/+UTBih3/p4+f0HP2Tu7vZ7OOsg4wQDOSTLF1AOP9g44HdPr77+k/19isw3lMB2MaJ305xrfBwUFlszJN7FzXh0Z44+YN6n3ZS+Vs5vntxx+rT63wDQH4BEDSNeq0IW2EXc6bmpto9NAhar9+/S2fTD1/kLjRz6yCEGBzGQCDrnB4ZJjHuBVsqlpLFWy6QiMFqDD9+P0w+yznXgffGWBz+i6P/TCumgzGJicmibKtLrge9DzqKdgFQWaVsOU11jdQFTsamQ4OuAIkCvfzwaEBtmbPPlZ5u00Mewke89T4V8B7iskSGXAy5hVDjE15IXSWuhI6xrOR4VHuNmcHTniWK+aUUc0rIwPO2/psAqUQWiDwBKwdGekHgyARkQdkZMAVIhzb82SgYsXDmixzP0O43jglLtds3pT+ZieFvHPAFSDAjNJpeQGQdIlIzsR1jLhgGkgv5FpFAaMOuByCywABUPiH6X9WGo9/ol1yRVXYahCY1BDJOzBqrMRDg8EBl0OYOhhYq8H1UM44kWcAEnEdUFQnSocP+aemeaGODwgMBwdcAQLFOqyxoVGdLoTsOlB63FsVHIx6enpokL8fMB2MbXmZJsyG+gAK9lz/sH07ff75Z8q0o+hiTVL2R95ZEe1C96jiM1oI89YP//6Bfjz/o/IQM80P3iVdspG6YXQEs8tXrKAl/JEEupk4BoC2rHEZbeOzmHfs3EEtLS3c7U3z8RnddPO/N+h+x33ejx3krjLNnT62TYxPsANtB1366RJ18hnOWMCbDkalij26DRs2EA50+eLLL6ipqZlgHolrwIQElg4cbYU9S9ga//63I3T2/DmlRemxjpHLqBs4TY97AAtWAWhmVAGvNfJra2tLHTp0KPX06dMUn76TYqKZt/cj3L17N3Xw4MEUW8JTrI1G5BVG7sbUAa0T3w5s2bJFHZ2Erzjfl8BNj549e0YMXtYhNTp/3kmK917PayJuTLoYy/ChB6bN8rFEFOsXE0wXWwe6PVgIMEsEiH7Bm+699ysTJs2YxkkLk2sYomwpK8LHoWuvX7/O+nbgXdNoDDgwIlPjd82UqfdLI8QEA+DBSmBLCA2cMOdlSFqrN93dm5FAaOByAZQLUDNkz30ttvETGri5F6F7IyRgDjg128oe5XJpY1xEr9Ovx22g39hyAP/dsH+gX51VLEza1r0UK3ChH5MTnFsShX9ksTRJfmMahxnX7du31bYQjsQVpuVFcb0CNJx8fvnyZeWpbQsfxjQODIHBY8eOqUXqzp071TH20D784gYk6AVocKs/fvw4nT59umD3vLkA15h1AIwCIGw04wj7lStXUl1dnXJBVws8OOebNUREKx/mZ3JySm1x4UBtnHMijTDaFxdWeyTSBIhvmfrjBZuSngAlC29pnIWJNtpcgYErhIlC8kTLnrnabeMl8OQErdEvgEGEbEaRlk5XD2P6R3izgfzAGmcD8R8yDYE17kMWmg28O+BsQCEADQ64AEKzoYgDzgYUAtDggAsgNBuKOOBsQCEADQ64AEKzoYgDzgYUAtDggAsgNBuKOOBsQCEADQ64AEKzoYgDzgYUAtDggAsgNBuKOOBsQCEADQ64AEKzoYgDzgYUAtDggAsgNBuK/B+hW5JPLrw3ZgAAAABJRU5ErkJggg==">
+  </header>
+
+  <section class="now" aria-live="polite">
+    <div class="where">
+      <span class="lbl">Living in</span>
+      <b id="place">Austria</b>
+      <span id="when"></span>
+    </div>
+    <div class="ctrl">
+      <span id="year">2024</span>
+    </div>
+  </section>
+
+  <section class="maps">
+    <div class="map" id="eu"><span class="lbl">Europe</span></div>
+    <div class="map" id="oc"><span class="lbl">Oceania</span></div>
+  </section>
+
+  <section class="tl">
+    <div class="tl-head lbl"><span>My life, month by month</span><span id="mo"></span></div>
+    <div id="track" tabindex="0" role="slider" aria-label="Point in my life" aria-valuemin="1">
+      <div id="head"></div>
+    </div>
+    <p class="hint lbl">Move along the line, or tap a country</p>
+  </section>
+
+  <section class="mix">
+    <div class="mix-head"><b>Who I am so far</b><span class="lbl" id="mixcap"></span></div>
+    <ol id="mix"></ol>
+  </section>
+
+  <footer><span>Personal Cultural Identity · 2024</span><a href="reflections.html">All reflections →</a></footer>
+</div>
+
+<script>
+const MAP = {"eu":{"w":46,"h":56,"d":[[25,0,""],[26,0,""],[27,0,""],[28,0,""],[29,0,"SE"],[30,0,"SE"],[31,0,"SE"],[32,0,"SE"],[33,0,"SE"],[34,0,"SE"],[35,0,"SE"],[36,0,"SE"],[37,0,"SE"],[38,0,"SE"],[42,0,""],[43,0,""],[44,0,""],[45,0,""],[23,1,""],[24,1,""],[25,1,""],[26,1,""],[27,1,""],[28,1,"SE"],[29,1,"SE"],[30,1,"SE"],[31,1,"SE"],[32,1,"SE"],[33,1,"SE"],[34,1,"SE"],[35,1,"SE"],[36,1,"SE"],[41,1,""],[42,1,""],[43,1,""],[44,1,""],[45,1,""],[22,2,""],[23,2,""],[24,2,""],[25,2,""],[26,2,""],[27,2,""],[28,2,"SE"],[29,2,"SE"],[30,2,"SE"],[31,2,"SE"],[32,2,"SE"],[33,2,"SE"],[34,2,"SE"],[35,2,"SE"],[40,2,""],[41,2,""],[42,2,""],[43,2,""],[44,2,""],[45,2,""],[4,3,""],[20,3,""],[21,3,""],[22,3,""],[23,3,""],[24,3,""],[25,3,""],[26,3,""],[27,3,""],[28,3,""],[29,3,"SE"],[30,3,"SE"],[31,3,"SE"],[32,3,"SE"],[33,3,"SE"],[34,3,"SE"],[40,3,""],[41,3,""],[42,3,""],[43,3,""],[44,3,""],[45,3,""],[19,4,""],[20,4,""],[21,4,""],[22,4,""],[23,4,""],[24,4,""],[25,4,""],[26,4,""],[27,4,""],[28,4,"SE"],[29,4,"SE"],[30,4,"SE"],[31,4,"SE"],[32,4,"SE"],[33,4,"SE"],[34,4,"SE"],[41,4,""],[42,4,""],[43,4,""],[44,4,""],[45,4,""],[19,5,""],[20,5,""],[21,5,""],[22,5,""],[23,5,""],[24,5,""],[25,5,""],[26,5,""],[27,5,""],[28,5,""],[29,5,"SE"],[30,5,"SE"],[31,5,"SE"],[32,5,"SE"],[33,5,"SE"],[34,5,"SE"],[40,5,""],[41,5,""],[42,5,""],[43,5,""],[44,5,""],[45,5,""],[19,6,""],[20,6,""],[21,6,""],[22,6,""],[23,6,""],[24,6,""],[25,6,""],[26,6,""],[27,6,""],[28,6,""],[29,6,"SE"],[30,6,"SE"],[31,6,"SE"],[32,6,"SE"],[33,6,"SE"],[34,6,"SE"],[40,6,""],[41,6,""],[42,6,""],[43,6,""],[44,6,""],[45,6,""],[20,7,""],[21,7,""],[22,7,""],[23,7,""],[24,7,""],[25,7,""],[26,7,""],[27,7,""],[28,7,""],[29,7,"SE"],[30,7,"SE"],[31,7,"SE"],[32,7,"SE"],[33,7,"SE"],[34,7,"SE"],[35,7,"SE"],[36,7,"SE"],[38,7,""],[41,7,""],[42,7,""],[43,7,""],[44,7,""],[19,8,""],[21,8,""],[22,8,""],[23,8,""],[24,8,""],[25,8,""],[26,8,""],[27,8,""],[28,8,"SE"],[29,8,"SE"],[30,8,"SE"],[31,8,"SE"],[32,8,"SE"],[33,8,"SE"],[34,8,"SE"],[35,8,"SE"],[36,8,"SE"],[9,9,""],[19,9,""],[20,9,""],[21,9,""],[22,9,""],[23,9,""],[24,9,""],[25,9,""],[27,9,""],[28,9,"SE"],[29,9,"SE"],[30,9,"SE"],[31,9,"SE"],[32,9,"SE"],[33,9,"SE"],[34,9,"SE"],[35,9,"SE"],[36,9,"SE"],[43,9,""],[44,9,""],[45,9,""],[20,10,""],[21,10,""],[22,10,""],[23,10,""],[24,10,""],[27,10,"SE"],[28,10,"SE"],[29,10,"SE"],[30,10,"SE"],[31,10,"SE"],[32,10,"SE"],[33,10,"SE"],[34,10,"SE"],[43,10,""],[44,10,""],[45,10,""],[4,11,""],[6,11,""],[7,11,""],[8,11,""],[21,11,""],[22,11,""],[23,11,""],[28,11,"SE"],[29,11,"SE"],[30,11,"SE"],[31,11,"SE"],[32,11,"SE"],[33,11,"SE"],[41,11,""],[44,11,""],[45,11,""],[6,12,""],[7,12,""],[28,12,"SE"],[29,12,"SE"],[30,12,"SE"],[31,12,"SE"],[32,12,"SE"],[33,12,"SE"],[44,12,""],[45,12,""],[3,13,""],[5,13,""],[6,13,""],[7,13,""],[8,13,""],[9,13,""],[25,13,""],[28,13,"SE"],[29,13,"SE"],[30,13,"SE"],[31,13,"SE"],[32,13,"SE"],[33,13,"SE"],[36,13,"SE"],[40,13,""],[41,13,""],[42,13,""],[44,13,""],[45,13,""],[5,14,""],[6,14,""],[7,14,""],[8,14,""],[9,14,""],[23,14,""],[24,14,""],[25,14,""],[29,14,"SE"],[30,14,"SE"],[31,14,"SE"],[32,14,"SE"],[33,14,"SE"],[40,14,""],[41,14,""],[42,14,""],[43,14,""],[44,14,""],[45,14,""],[6,15,""],[7,15,""],[8,15,""],[23,15,""],[24,15,""],[25,15,""],[26,15,""],[29,15,"SE"],[30,15,"SE"],[31,15,"SE"],[32,15,"SE"],[40,15,""],[41,15,""],[42,15,""],[43,15,""],[44,15,""],[45,15,""],[7,16,""],[8,16,""],[9,16,""],[23,16,""],[24,16,""],[25,16,""],[27,16,""],[28,16,""],[30,16,"SE"],[40,16,""],[41,16,""],[42,16,""],[43,16,""],[44,16,""],[45,16,""],[3,17,""],[7,17,""],[8,17,""],[9,17,""],[10,17,""],[24,17,""],[26,17,""],[27,17,""],[28,17,""],[40,17,""],[41,17,""],[42,17,""],[43,17,""],[44,17,""],[45,17,""],[2,18,""],[3,18,""],[4,18,""],[6,18,""],[8,18,""],[9,18,""],[10,18,""],[24,18,"DE"],[25,18,"DE"],[27,18,""],[35,18,""],[36,18,""],[38,18,""],[39,18,""],[40,18,""],[41,18,""],[42,18,""],[43,18,""],[44,18,""],[45,18,""],[0,19,""],[1,19,""],[2,19,""],[3,19,""],[4,19,""],[5,19,""],[9,19,""],[10,19,""],[11,19,""],[24,19,"DE"],[25,19,"DE"],[26,19,"DE"],[29,19,"DE"],[33,19,""],[34,19,""],[35,19,""],[36,19,""],[37,19,""],[38,19,""],[39,19,""],[40,19,""],[41,19,""],[42,19,""],[43,19,""],[44,19,""],[45,19,""],[0,20,""],[1,20,""],[2,20,""],[3,20,""],[4,20,""],[9,20,""],[10,20,""],[11,20,""],[12,20,""],[24,20,"DE"],[25,20,"DE"],[26,20,"DE"],[27,20,"DE"],[28,20,"DE"],[29,20,"DE"],[30,20,"DE"],[32,20,""],[33,20,""],[34,20,""],[35,20,""],[36,20,""],[37,20,""],[38,20,""],[39,20,""],[40,20,""],[41,20,""],[42,20,""],[43,20,""],[44,20,""],[45,20,""],[1,21,""],[2,21,""],[3,21,""],[4,21,""],[7,21,""],[8,21,""],[9,21,""],[10,21,""],[11,21,""],[12,21,""],[20,21,""],[21,21,""],[22,21,"DE"],[23,21,"DE"],[24,21,"DE"],[25,21,"DE"],[26,21,"DE"],[27,21,"DE"],[28,21,"DE"],[29,21,"DE"],[30,21,"DE"],[31,21,""],[32,21,""],[33,21,""],[34,21,""],[35,21,""],[36,21,""],[37,21,""],[38,21,""],[39,21,""],[40,21,""],[41,21,""],[42,21,""],[43,21,""],[44,21,""],[45,21,""],[1,22,""],[2,22,""],[3,22,""],[4,22,""],[8,22,""],[9,22,""],[10,22,""],[11,22,""],[12,22,""],[13,22,""],[14,22,""],[19,22,""],[20,22,""],[21,22,""],[22,22,"DE"],[23,22,"DE"],[24,22,"DE"],[25,22,"DE"],[26,22,"DE"],[27,22,"DE"],[28,22,"DE"],[29,22,"DE"],[30,22,"DE"],[31,22,""],[32,22,""],[33,22,""],[34,22,""],[35,22,""],[36,22,""],[37,22,""],[38,22,""],[39,22,""],[40,22,""],[41,22,""],[42,22,""],[43,22,""],[44,22,""],[45,22,""],[0,23,""],[1,23,""],[2,23,""],[3,23,""],[4,23,""],[7,23,""],[8,23,""],[9,23,""],[10,23,""],[11,23,""],[12,23,""],[13,23,""],[14,23,""],[19,23,""],[20,23,""],[21,23,""],[22,23,"DE"],[23,23,"DE"],[24,23,"DE"],[25,23,"DE"],[26,23,"DE"],[27,23,"DE"],[28,23,"DE"],[29,23,"DE"],[30,23,"DE"],[31,23,"DE"],[32,23,""],[33,23,""],[34,23,""],[35,23,""],[36,23,""],[37,23,""],[38,23,""],[39,23,""],[40,23,""],[41,23,""],[42,23,""],[43,23,""],[44,23,""],[45,23,""],[0,24,""],[1,24,""],[6,24,""],[7,24,""],[8,24,""],[9,24,""],[10,24,""],[11,24,""],[12,24,""],[13,24,""],[18,24,""],[19,24,""],[20,24,""],[21,24,"DE"],[22,24,"DE"],[23,24,"DE"],[24,24,"DE"],[25,24,"DE"],[26,24,"DE"],[27,24,"DE"],[28,24,"DE"],[29,24,"DE"],[30,24,"DE"],[31,24,"DE"],[32,24,""],[33,24,""],[34,24,""],[35,24,""],[36,24,""],[37,24,""],[38,24,""],[39,24,""],[40,24,""],[41,24,""],[42,24,""],[43,24,""],[44,24,""],[45,24,""],[9,25,""],[10,25,""],[11,25,""],[12,25,""],[13,25,""],[14,25,""],[17,25,""],[18,25,""],[19,25,""],[20,25,""],[21,25,"DE"],[22,25,"DE"],[23,25,"DE"],[24,25,"DE"],[25,25,"DE"],[26,25,"DE"],[27,25,"DE"],[28,25,"DE"],[29,25,"DE"],[30,25,"DE"],[31,25,"DE"],[32,25,""],[33,25,""],[34,25,""],[35,25,""],[36,25,""],[37,25,""],[38,25,""],[39,25,""],[40,25,""],[41,25,""],[42,25,""],[43,25,""],[44,25,""],[45,25,""],[7,26,""],[8,26,""],[9,26,""],[10,26,""],[15,26,"FR"],[16,26,""],[17,26,""],[18,26,""],[19,26,""],[20,26,""],[21,26,"DE"],[22,26,"DE"],[23,26,"DE"],[24,26,"DE"],[25,26,"DE"],[26,26,"DE"],[27,26,"DE"],[28,26,"DE"],[29,26,"DE"],[30,26,"DE"],[31,26,""],[32,26,""],[33,26,""],[34,26,""],[35,26,""],[36,26,""],[37,26,""],[38,26,""],[39,26,""],[40,26,""],[41,26,""],[42,26,""],[43,26,""],[44,26,""],[45,26,""],[6,27,""],[15,27,"FR"],[16,27,"FR"],[17,27,"FR"],[18,27,""],[19,27,""],[20,27,""],[21,27,"DE"],[22,27,"DE"],[23,27,"DE"],[24,27,"DE"],[25,27,"DE"],[26,27,"DE"],[27,27,"DE"],[28,27,""],[29,27,""],[30,27,""],[31,27,""],[32,27,""],[33,27,""],[34,27,""],[35,27,""],[36,27,""],[37,27,""],[38,27,""],[39,27,""],[40,27,""],[41,27,""],[42,27,""],[43,27,""],[44,27,""],[45,27,""],[13,28,"FR"],[14,28,"FR"],[15,28,"FR"],[16,28,"FR"],[17,28,"FR"],[18,28,"FR"],[19,28,""],[20,28,""],[21,28,"DE"],[22,28,"DE"],[23,28,"DE"],[24,28,"DE"],[25,28,"DE"],[26,28,"DE"],[27,28,"DE"],[28,28,"DE"],[29,28,""],[30,28,""],[31,28,""],[32,28,""],[33,28,""],[34,28,""],[35,28,""],[36,28,""],[37,28,""],[38,28,""],[39,28,""],[40,28,""],[41,28,""],[42,28,""],[43,28,""],[44,28,""],[45,28,""],[11,29,"FR"],[12,29,"FR"],[13,29,"FR"],[14,29,"FR"],[15,29,"FR"],[16,29,"FR"],[17,29,"FR"],[18,29,"FR"],[19,29,"FR"],[20,29,"FR"],[21,29,"DE"],[22,29,"DE"],[23,29,"DE"],[24,29,"DE"],[25,29,"DE"],[26,29,"DE"],[27,29,"DE"],[28,29,"DE"],[29,29,"DE"],[30,29,""],[31,29,""],[32,29,""],[33,29,""],[34,29,""],[35,29,""],[36,29,""],[37,29,""],[38,29,""],[39,29,""],[40,29,""],[41,29,""],[42,29,""],[43,29,""],[44,29,""],[45,29,""],[8,30,"FR"],[11,30,"FR"],[12,30,"FR"],[13,30,"FR"],[14,30,"FR"],[15,30,"FR"],[16,30,"FR"],[17,30,"FR"],[18,30,"FR"],[19,30,"FR"],[20,30,"FR"],[21,30,"FR"],[22,30,"FR"],[23,30,"DE"],[24,30,"DE"],[25,30,"DE"],[26,30,"DE"],[27,30,"DE"],[28,30,"DE"],[29,30,"DE"],[30,30,"DE"],[31,30,""],[32,30,"AT"],[33,30,"AT"],[34,30,""],[35,30,""],[36,30,""],[37,30,""],[38,30,""],[39,30,""],[40,30,""],[41,30,""],[42,30,""],[43,30,""],[44,30,""],[45,30,""],[7,31,"FR"],[8,31,"FR"],[9,31,"FR"],[10,31,"FR"],[11,31,"FR"],[12,31,"FR"],[13,31,"FR"],[14,31,"FR"],[15,31,"FR"],[16,31,"FR"],[17,31,"FR"],[18,31,"FR"],[19,31,"FR"],[20,31,"FR"],[21,31,"FR"],[22,31,"FR"],[23,31,"DE"],[24,31,"DE"],[25,31,"DE"],[26,31,"DE"],[27,31,"DE"],[28,31,"DE"],[29,31,"DE"],[30,31,"AT"],[31,31,"AT"],[32,31,"AT"],[33,31,"AT"],[34,31,"AT"],[35,31,""],[36,31,""],[37,31,""],[38,31,""],[39,31,""],[40,31,""],[41,31,""],[42,31,""],[43,31,""],[44,31,""],[45,31,""],[8,32,"FR"],[9,32,"FR"],[10,32,"FR"],[11,32,"FR"],[12,32,"FR"],[13,32,"FR"],[14,32,"FR"],[15,32,"FR"],[16,32,"FR"],[17,32,"FR"],[18,32,"FR"],[19,32,"FR"],[20,32,"FR"],[21,32,"FR"],[22,32,"FR"],[23,32,"DE"],[24,32,"DE"],[25,32,"DE"],[26,32,"DE"],[27,32,"DE"],[28,32,"DE"],[29,32,"AT"],[30,32,"AT"],[31,32,"AT"],[32,32,"AT"],[33,32,"AT"],[34,32,"AT"],[35,32,""],[36,32,""],[37,32,""],[38,32,""],[39,32,""],[40,32,""],[41,32,""],[42,32,""],[43,32,""],[44,32,""],[45,32,""],[11,33,"FR"],[12,33,"FR"],[13,33,"FR"],[14,33,"FR"],[15,33,"FR"],[16,33,"FR"],[17,33,"FR"],[18,33,"FR"],[19,33,"FR"],[20,33,"FR"],[21,33,"FR"],[22,33,"CH"],[23,33,"CH"],[24,33,"CH"],[25,33,"AT"],[26,33,"AT"],[27,33,"AT"],[28,33,"AT"],[29,33,"AT"],[30,33,"AT"],[31,33,"AT"],[32,33,"AT"],[33,33,"AT"],[34,33,""],[35,33,""],[36,33,""],[37,33,""],[38,33,""],[39,33,""],[40,33,""],[41,33,""],[42,33,""],[43,33,""],[44,33,""],[45,33,""],[10,34,"FR"],[11,34,"FR"],[12,34,"FR"],[13,34,"FR"],[14,34,"FR"],[15,34,"FR"],[16,34,"FR"],[17,34,"FR"],[18,34,"FR"],[19,34,"FR"],[20,34,"FR"],[21,34,"CH"],[22,34,"CH"],[23,34,"CH"],[24,34,"CH"],[25,34,"CH"],[26,34,""],[27,34,""],[28,34,""],[29,34,"AT"],[30,34,"AT"],[31,34,"AT"],[32,34,"AT"],[33,34,""],[34,34,""],[35,34,""],[36,34,""],[37,34,""],[38,34,""],[39,34,""],[40,34,""],[41,34,""],[42,34,""],[43,34,""],[44,34,""],[45,34,""],[11,35,"FR"],[12,35,"FR"],[13,35,"FR"],[14,35,"FR"],[15,35,"FR"],[16,35,"FR"],[17,35,"FR"],[18,35,"FR"],[19,35,"FR"],[20,35,"FR"],[21,35,"FR"],[22,35,"CH"],[23,35,""],[24,35,"CH"],[25,35,""],[26,35,""],[27,35,""],[28,35,""],[29,35,""],[30,35,""],[31,35,""],[32,35,""],[33,35,""],[34,35,""],[35,35,""],[36,35,""],[37,35,""],[38,35,""],[39,35,""],[40,35,""],[41,35,""],[42,35,""],[43,35,""],[44,35,""],[45,35,""],[12,36,"FR"],[13,36,"FR"],[14,36,"FR"],[15,36,"FR"],[16,36,"FR"],[17,36,"FR"],[18,36,"FR"],[19,36,"FR"],[20,36,"FR"],[21,36,"FR"],[22,36,""],[23,36,""],[24,36,""],[25,36,""],[26,36,""],[27,36,""],[28,36,""],[29,36,""],[30,36,""],[31,36,""],[32,36,""],[33,36,""],[34,36,""],[35,36,""],[36,36,""],[37,36,""],[38,36,""],[39,36,""],[40,36,""],[41,36,""],[42,36,""],[43,36,""],[44,36,""],[45,36,""],[11,37,"FR"],[12,37,"FR"],[13,37,"FR"],[14,37,"FR"],[15,37,"FR"],[16,37,"FR"],[17,37,"FR"],[18,37,"FR"],[19,37,"FR"],[20,37,"FR"],[21,37,"FR"],[22,37,""],[23,37,""],[24,37,""],[25,37,""],[26,37,""],[27,37,""],[28,37,""],[30,37,""],[32,37,""],[33,37,""],[34,37,""],[35,37,""],[36,37,""],[37,37,""],[38,37,""],[39,37,""],[40,37,""],[41,37,""],[42,37,""],[43,37,""],[44,37,""],[45,37,""],[11,38,"FR"],[12,38,"FR"],[13,38,"FR"],[14,38,"FR"],[15,38,"FR"],[16,38,"FR"],[17,38,"FR"],[18,38,"FR"],[19,38,"FR"],[20,38,"FR"],[21,38,"FR"],[22,38,""],[23,38,""],[24,38,""],[25,38,""],[26,38,""],[27,38,""],[28,38,""],[32,38,""],[33,38,""],[34,38,""],[35,38,""],[36,38,""],[37,38,""],[38,38,""],[39,38,""],[40,38,""],[41,38,""],[42,38,""],[43,38,""],[44,38,""],[45,38,""],[11,39,"FR"],[12,39,"FR"],[13,39,"FR"],[14,39,"FR"],[15,39,"FR"],[16,39,"FR"],[17,39,"FR"],[18,39,"FR"],[19,39,"FR"],[20,39,"FR"],[21,39,"FR"],[22,39,""],[23,39,""],[25,39,""],[26,39,""],[27,39,""],[28,39,""],[32,39,""],[33,39,""],[34,39,""],[35,39,""],[36,39,""],[37,39,""],[38,39,""],[39,39,""],[40,39,""],[41,39,""],[42,39,""],[43,39,""],[44,39,""],[45,39,""],[11,40,"FR"],[12,40,"FR"],[13,40,"FR"],[14,40,"FR"],[15,40,"FR"],[16,40,"FR"],[17,40,"FR"],[18,40,"FR"],[19,40,"FR"],[20,40,"FR"],[21,40,"FR"],[26,40,""],[27,40,""],[28,40,""],[29,40,""],[33,40,""],[34,40,""],[35,40,""],[36,40,""],[37,40,""],[38,40,""],[39,40,""],[40,40,""],[41,40,""],[42,40,""],[43,40,""],[44,40,""],[45,40,""],[1,41,"ES"],[2,41,"ES"],[3,41,"ES"],[4,41,"ES"],[5,41,"ES"],[6,41,"ES"],[7,41,"ES"],[8,41,"ES"],[9,41,"ES"],[10,41,"ES"],[11,41,"FR"],[12,41,"FR"],[13,41,"FR"],[14,41,"FR"],[15,41,"FR"],[16,41,"FR"],[20,41,"FR"],[26,41,""],[27,41,""],[28,41,""],[29,41,""],[30,41,""],[35,41,""],[36,41,""],[37,41,""],[38,41,""],[39,41,""],[40,41,""],[41,41,""],[42,41,""],[43,41,""],[44,41,""],[45,41,""],[1,42,"ES"],[2,42,"ES"],[3,42,"ES"],[4,42,"ES"],[5,42,"ES"],[6,42,"ES"],[7,42,"ES"],[8,42,"ES"],[9,42,"ES"],[10,42,"ES"],[11,42,"ES"],[12,42,"ES"],[13,42,"FR"],[14,42,"FR"],[15,42,"FR"],[16,42,"FR"],[27,42,""],[28,42,""],[29,42,""],[30,42,""],[35,42,""],[36,42,""],[37,42,""],[38,42,""],[40,42,""],[41,42,""],[42,42,""],[43,42,""],[44,42,""],[45,42,""],[2,43,"ES"],[3,43,"ES"],[4,43,"ES"],[5,43,"ES"],[6,43,"ES"],[7,43,"ES"],[8,43,"ES"],[9,43,"ES"],[10,43,"ES"],[11,43,"ES"],[12,43,"ES"],[13,43,"ES"],[14,43,"ES"],[15,43,"ES"],[16,43,"ES"],[24,43,"FR"],[28,43,""],[29,43,""],[30,43,""],[31,43,""],[37,43,""],[38,43,""],[41,43,""],[42,43,""],[43,43,""],[44,43,""],[45,43,""],[1,44,""],[2,44,""],[3,44,""],[4,44,"ES"],[5,44,"ES"],[6,44,"ES"],[7,44,"ES"],[8,44,"ES"],[9,44,"ES"],[10,44,"ES"],[11,44,"ES"],[12,44,"ES"],[13,44,"ES"],[14,44,"ES"],[15,44,"ES"],[16,44,"ES"],[24,44,"FR"],[29,44,""],[30,44,""],[31,44,""],[32,44,""],[33,44,""],[38,44,""],[39,44,""],[40,44,""],[41,44,""],[42,44,""],[43,44,""],[44,44,""],[45,44,""],[2,45,""],[3,45,""],[4,45,"ES"],[5,45,"ES"],[6,45,"ES"],[7,45,"ES"],[8,45,"ES"],[9,45,"ES"],[10,45,"ES"],[11,45,"ES"],[12,45,"ES"],[13,45,"ES"],[14,45,"ES"],[30,45,""],[31,45,""],[32,45,""],[33,45,""],[38,45,""],[39,45,""],[40,45,""],[41,45,""],[42,45,""],[43,45,""],[44,45,""],[45,45,""],[2,46,""],[3,46,""],[4,46,"ES"],[5,46,"ES"],[6,46,"ES"],[7,46,"ES"],[8,46,"ES"],[9,46,"ES"],[10,46,"ES"],[11,46,"ES"],[12,46,"ES"],[13,46,"ES"],[23,46,""],[24,46,""],[31,46,""],[32,46,""],[33,46,""],[34,46,""],[35,46,""],[38,46,""],[39,46,""],[40,46,""],[41,46,""],[42,46,""],[43,46,""],[44,46,""],[1,47,""],[2,47,""],[3,47,""],[4,47,"ES"],[5,47,"ES"],[6,47,"ES"],[7,47,"ES"],[8,47,"ES"],[9,47,"ES"],[10,47,"ES"],[11,47,"ES"],[12,47,"ES"],[24,47,""],[32,47,""],[33,47,""],[36,47,""],[38,47,""],[39,47,""],[40,47,""],[41,47,""],[1,48,""],[2,48,""],[3,48,""],[4,48,"ES"],[5,48,"ES"],[6,48,"ES"],[7,48,"ES"],[8,48,"ES"],[9,48,"ES"],[10,48,"ES"],[11,48,"ES"],[12,48,"ES"],[16,48,"ES"],[24,48,""],[33,48,""],[39,48,""],[40,48,""],[41,48,""],[1,49,""],[2,49,""],[3,49,""],[4,49,"ES"],[5,49,"ES"],[6,49,"ES"],[7,49,"ES"],[8,49,"ES"],[9,49,"ES"],[10,49,"ES"],[11,49,"ES"],[12,49,"ES"],[24,49,""],[33,49,""],[34,49,""],[39,49,""],[40,49,""],[41,49,""],[1,50,""],[2,50,""],[3,50,""],[4,50,"ES"],[5,50,"ES"],[6,50,"ES"],[7,50,"ES"],[8,50,"ES"],[9,50,"ES"],[10,50,"ES"],[11,50,"ES"],[12,50,"ES"],[40,50,""],[41,50,""],[2,51,""],[3,51,""],[4,51,"ES"],[5,51,"ES"],[6,51,"ES"],[7,51,"ES"],[8,51,"ES"],[9,51,"ES"],[10,51,"ES"],[11,51,"ES"],[33,51,""],[42,51,""],[43,51,""],[2,52,""],[3,52,"ES"],[4,52,"ES"],[5,52,"ES"],[6,52,"ES"],[7,52,"ES"],[8,52,"ES"],[9,52,"ES"],[10,52,"ES"],[11,52,"ES"],[29,52,""],[30,52,""],[31,52,""],[39,52,""],[40,52,""],[41,52,""],[42,52,""],[1,53,""],[2,53,""],[3,53,"ES"],[4,53,"ES"],[5,53,"ES"],[6,53,"ES"],[7,53,"ES"],[8,53,"ES"],[9,53,"ES"],[10,53,"ES"],[30,53,""],[31,53,""],[41,53,""],[5,54,"ES"],[6,54,"ES"],[7,54,"ES"],[8,54,"ES"],[17,54,""],[18,54,""],[20,54,""],[21,54,""],[22,54,""],[23,54,""],[24,54,""],[25,54,""],[26,54,""],[42,54,""],[5,55,"ES"],[13,55,""],[14,55,""],[15,55,""],[16,55,""],[17,55,""],[18,55,""],[19,55,""],[20,55,""],[21,55,""],[22,55,""],[23,55,""],[24,55,""],[25,55,""],[42,55,""]]},"oc":{"w":65,"h":41,"d":[[37,0,""],[48,0,""],[18,1,"AU"],[19,1,"AU"],[29,1,"AU"],[20,2,"AU"],[21,2,"AU"],[22,2,"AU"],[29,2,"AU"],[18,3,"AU"],[19,3,"AU"],[20,3,"AU"],[21,3,"AU"],[22,3,"AU"],[23,3,"AU"],[29,3,"AU"],[30,3,"AU"],[14,4,"AU"],[17,4,"AU"],[18,4,"AU"],[19,4,"AU"],[20,4,"AU"],[21,4,"AU"],[22,4,"AU"],[29,4,"AU"],[30,4,"AU"],[13,5,"AU"],[14,5,"AU"],[15,5,"AU"],[16,5,"AU"],[17,5,"AU"],[18,5,"AU"],[19,5,"AU"],[20,5,"AU"],[21,5,"AU"],[22,5,"AU"],[29,5,"AU"],[30,5,"AU"],[31,5,"AU"],[12,6,"AU"],[13,6,"AU"],[14,6,"AU"],[15,6,"AU"],[16,6,"AU"],[17,6,"AU"],[18,6,"AU"],[19,6,"AU"],[20,6,"AU"],[21,6,"AU"],[22,6,"AU"],[23,6,"AU"],[29,6,"AU"],[30,6,"AU"],[31,6,"AU"],[32,6,"AU"],[10,7,"AU"],[11,7,"AU"],[12,7,"AU"],[13,7,"AU"],[14,7,"AU"],[15,7,"AU"],[16,7,"AU"],[17,7,"AU"],[18,7,"AU"],[19,7,"AU"],[20,7,"AU"],[21,7,"AU"],[22,7,"AU"],[23,7,"AU"],[24,7,"AU"],[25,7,"AU"],[28,7,"AU"],[29,7,"AU"],[30,7,"AU"],[31,7,"AU"],[32,7,"AU"],[10,8,"AU"],[11,8,"AU"],[12,8,"AU"],[13,8,"AU"],[14,8,"AU"],[15,8,"AU"],[16,8,"AU"],[17,8,"AU"],[18,8,"AU"],[19,8,"AU"],[20,8,"AU"],[21,8,"AU"],[22,8,"AU"],[23,8,"AU"],[24,8,"AU"],[25,8,"AU"],[26,8,"AU"],[28,8,"AU"],[29,8,"AU"],[30,8,"AU"],[31,8,"AU"],[32,8,"AU"],[64,8,""],[10,9,"AU"],[11,9,"AU"],[12,9,"AU"],[13,9,"AU"],[14,9,"AU"],[15,9,"AU"],[16,9,"AU"],[17,9,"AU"],[18,9,"AU"],[19,9,"AU"],[20,9,"AU"],[21,9,"AU"],[22,9,"AU"],[23,9,"AU"],[24,9,"AU"],[25,9,"AU"],[26,9,"AU"],[27,9,"AU"],[28,9,"AU"],[29,9,"AU"],[30,9,"AU"],[31,9,"AU"],[32,9,"AU"],[9,10,"AU"],[10,10,"AU"],[11,10,"AU"],[12,10,"AU"],[13,10,"AU"],[14,10,"AU"],[15,10,"AU"],[16,10,"AU"],[17,10,"AU"],[18,10,"AU"],[19,10,"AU"],[20,10,"AU"],[21,10,"AU"],[22,10,"AU"],[23,10,"AU"],[24,10,"AU"],[25,10,"AU"],[26,10,"AU"],[27,10,"AU"],[28,10,"AU"],[29,10,"AU"],[30,10,"AU"],[31,10,"AU"],[32,10,"AU"],[33,10,"AU"],[34,10,"AU"],[6,11,"AU"],[7,11,"AU"],[8,11,"AU"],[9,11,"AU"],[10,11,"AU"],[11,11,"AU"],[12,11,"AU"],[13,11,"AU"],[14,11,"AU"],[15,11,"AU"],[16,11,"AU"],[17,11,"AU"],[18,11,"AU"],[19,11,"AU"],[20,11,"AU"],[21,11,"AU"],[22,11,"AU"],[23,11,"AU"],[24,11,"AU"],[25,11,"AU"],[26,11,"AU"],[27,11,"AU"],[28,11,"AU"],[29,11,"AU"],[30,11,"AU"],[31,11,"AU"],[32,11,"AU"],[33,11,"AU"],[34,11,"AU"],[35,11,"AU"],[4,12,"AU"],[5,12,"AU"],[6,12,"AU"],[7,12,"AU"],[8,12,"AU"],[9,12,"AU"],[10,12,"AU"],[11,12,"AU"],[12,12,"AU"],[13,12,"AU"],[14,12,"AU"],[15,12,"AU"],[16,12,"AU"],[17,12,"AU"],[18,12,"AU"],[19,12,"AU"],[20,12,"AU"],[21,12,"AU"],[22,12,"AU"],[23,12,"AU"],[24,12,"AU"],[25,12,"AU"],[26,12,"AU"],[27,12,"AU"],[28,12,"AU"],[29,12,"AU"],[30,12,"AU"],[31,12,"AU"],[32,12,"AU"],[33,12,"AU"],[34,12,"AU"],[35,12,"AU"],[2,13,"AU"],[3,13,"AU"],[4,13,"AU"],[5,13,"AU"],[6,13,"AU"],[7,13,"AU"],[8,13,"AU"],[9,13,"AU"],[10,13,"AU"],[11,13,"AU"],[12,13,"AU"],[13,13,"AU"],[14,13,"AU"],[15,13,"AU"],[16,13,"AU"],[17,13,"AU"],[18,13,"AU"],[19,13,"AU"],[20,13,"AU"],[21,13,"AU"],[22,13,"AU"],[23,13,"AU"],[24,13,"AU"],[25,13,"AU"],[26,13,"AU"],[27,13,"AU"],[28,13,"AU"],[29,13,"AU"],[30,13,"AU"],[31,13,"AU"],[32,13,"AU"],[33,13,"AU"],[34,13,"AU"],[35,13,"AU"],[36,13,"AU"],[53,13,""],[2,14,"AU"],[3,14,"AU"],[4,14,"AU"],[5,14,"AU"],[6,14,"AU"],[7,14,"AU"],[8,14,"AU"],[9,14,"AU"],[10,14,"AU"],[11,14,"AU"],[12,14,"AU"],[13,14,"AU"],[14,14,"AU"],[15,14,"AU"],[16,14,"AU"],[17,14,"AU"],[18,14,"AU"],[19,14,"AU"],[20,14,"AU"],[21,14,"AU"],[22,14,"AU"],[23,14,"AU"],[24,14,"AU"],[25,14,"AU"],[26,14,"AU"],[27,14,"AU"],[28,14,"AU"],[29,14,"AU"],[30,14,"AU"],[31,14,"AU"],[32,14,"AU"],[33,14,"AU"],[34,14,"AU"],[35,14,"AU"],[36,14,"AU"],[37,14,"AU"],[1,15,"AU"],[2,15,"AU"],[3,15,"AU"],[4,15,"AU"],[5,15,"AU"],[6,15,"AU"],[7,15,"AU"],[8,15,"AU"],[9,15,"AU"],[10,15,"AU"],[11,15,"AU"],[12,15,"AU"],[13,15,"AU"],[14,15,"AU"],[15,15,"AU"],[16,15,"AU"],[17,15,"AU"],[18,15,"AU"],[19,15,"AU"],[20,15,"AU"],[21,15,"AU"],[22,15,"AU"],[23,15,"AU"],[24,15,"AU"],[25,15,"AU"],[26,15,"AU"],[27,15,"AU"],[28,15,"AU"],[29,15,"AU"],[30,15,"AU"],[31,15,"AU"],[32,15,"AU"],[33,15,"AU"],[34,15,"AU"],[35,15,"AU"],[36,15,"AU"],[37,15,"AU"],[2,16,"AU"],[3,16,"AU"],[4,16,"AU"],[5,16,"AU"],[6,16,"AU"],[7,16,"AU"],[8,16,"AU"],[9,16,"AU"],[10,16,"AU"],[11,16,"AU"],[12,16,"AU"],[13,16,"AU"],[14,16,"AU"],[15,16,"AU"],[16,16,"AU"],[17,16,"AU"],[18,16,"AU"],[19,16,"AU"],[20,16,"AU"],[21,16,"AU"],[22,16,"AU"],[23,16,"AU"],[24,16,"AU"],[25,16,"AU"],[26,16,"AU"],[27,16,"AU"],[28,16,"AU"],[29,16,"AU"],[30,16,"AU"],[31,16,"AU"],[32,16,"AU"],[33,16,"AU"],[34,16,"AU"],[35,16,"AU"],[36,16,"AU"],[37,16,"AU"],[38,16,"AU"],[1,17,"AU"],[2,17,"AU"],[3,17,"AU"],[4,17,"AU"],[5,17,"AU"],[6,17,"AU"],[7,17,"AU"],[8,17,"AU"],[9,17,"AU"],[10,17,"AU"],[11,17,"AU"],[12,17,"AU"],[13,17,"AU"],[14,17,"AU"],[15,17,"AU"],[16,17,"AU"],[17,17,"AU"],[18,17,"AU"],[19,17,"AU"],[20,17,"AU"],[21,17,"AU"],[22,17,"AU"],[23,17,"AU"],[24,17,"AU"],[25,17,"AU"],[26,17,"AU"],[27,17,"AU"],[28,17,"AU"],[29,17,"AU"],[30,17,"AU"],[31,17,"AU"],[32,17,"AU"],[33,17,"AU"],[34,17,"AU"],[35,17,"AU"],[36,17,"AU"],[37,17,"AU"],[38,17,"AU"],[39,17,"AU"],[1,18,"AU"],[2,18,"AU"],[3,18,"AU"],[4,18,"AU"],[5,18,"AU"],[6,18,"AU"],[7,18,"AU"],[8,18,"AU"],[9,18,"AU"],[10,18,"AU"],[11,18,"AU"],[12,18,"AU"],[13,18,"AU"],[14,18,"AU"],[15,18,"AU"],[16,18,"AU"],[17,18,"AU"],[18,18,"AU"],[19,18,"AU"],[20,18,"AU"],[21,18,"AU"],[22,18,"AU"],[23,18,"AU"],[24,18,"AU"],[25,18,"AU"],[26,18,"AU"],[27,18,"AU"],[28,18,"AU"],[29,18,"AU"],[30,18,"AU"],[31,18,"AU"],[32,18,"AU"],[33,18,"AU"],[34,18,"AU"],[35,18,"AU"],[36,18,"AU"],[37,18,"AU"],[38,18,"AU"],[39,18,"AU"],[2,19,"AU"],[3,19,"AU"],[4,19,"AU"],[5,19,"AU"],[6,19,"AU"],[7,19,"AU"],[8,19,"AU"],[9,19,"AU"],[10,19,"AU"],[11,19,"AU"],[12,19,"AU"],[13,19,"AU"],[14,19,"AU"],[15,19,"AU"],[16,19,"AU"],[17,19,"AU"],[18,19,"AU"],[19,19,"AU"],[20,19,"AU"],[21,19,"AU"],[22,19,"AU"],[23,19,"AU"],[24,19,"AU"],[25,19,"AU"],[26,19,"AU"],[27,19,"AU"],[28,19,"AU"],[29,19,"AU"],[30,19,"AU"],[31,19,"AU"],[32,19,"AU"],[33,19,"AU"],[34,19,"AU"],[35,19,"AU"],[36,19,"AU"],[37,19,"AU"],[38,19,"AU"],[39,19,"AU"],[2,20,"AU"],[3,20,"AU"],[4,20,"AU"],[5,20,"AU"],[6,20,"AU"],[7,20,"AU"],[8,20,"AU"],[9,20,"AU"],[10,20,"AU"],[11,20,"AU"],[12,20,"AU"],[13,20,"AU"],[14,20,"AU"],[15,20,"AU"],[16,20,"AU"],[17,20,"AU"],[18,20,"AU"],[19,20,"AU"],[20,20,"AU"],[21,20,"AU"],[22,20,"AU"],[23,20,"AU"],[24,20,"AU"],[25,20,"AU"],[26,20,"AU"],[27,20,"AU"],[28,20,"AU"],[29,20,"AU"],[30,20,"AU"],[31,20,"AU"],[32,20,"AU"],[33,20,"AU"],[34,20,"AU"],[35,20,"AU"],[36,20,"AU"],[37,20,"AU"],[38,20,"AU"],[39,20,"AU"],[3,21,"AU"],[4,21,"AU"],[5,21,"AU"],[6,21,"AU"],[7,21,"AU"],[8,21,"AU"],[9,21,"AU"],[10,21,"AU"],[11,21,"AU"],[12,21,"AU"],[13,21,"AU"],[14,21,"AU"],[15,21,"AU"],[16,21,"AU"],[17,21,"AU"],[18,21,"AU"],[19,21,"AU"],[20,21,"AU"],[21,21,"AU"],[22,21,"AU"],[23,21,"AU"],[24,21,"AU"],[25,21,"AU"],[26,21,"AU"],[27,21,"AU"],[28,21,"AU"],[29,21,"AU"],[30,21,"AU"],[31,21,"AU"],[32,21,"AU"],[33,21,"AU"],[34,21,"AU"],[35,21,"AU"],[36,21,"AU"],[37,21,"AU"],[38,21,"AU"],[39,21,"AU"],[3,22,"AU"],[4,22,"AU"],[5,22,"AU"],[6,22,"AU"],[7,22,"AU"],[8,22,"AU"],[9,22,"AU"],[10,22,"AU"],[11,22,"AU"],[12,22,"AU"],[13,22,"AU"],[14,22,"AU"],[15,22,"AU"],[16,22,"AU"],[17,22,"AU"],[18,22,"AU"],[19,22,"AU"],[20,22,"AU"],[21,22,"AU"],[22,22,"AU"],[23,22,"AU"],[24,22,"AU"],[25,22,"AU"],[26,22,"AU"],[27,22,"AU"],[28,22,"AU"],[29,22,"AU"],[30,22,"AU"],[31,22,"AU"],[32,22,"AU"],[33,22,"AU"],[34,22,"AU"],[35,22,"AU"],[36,22,"AU"],[37,22,"AU"],[38,22,"AU"],[39,22,"AU"],[3,23,"AU"],[4,23,"AU"],[5,23,"AU"],[6,23,"AU"],[7,23,"AU"],[8,23,"AU"],[9,23,"AU"],[10,23,"AU"],[11,23,"AU"],[12,23,"AU"],[13,23,"AU"],[14,23,"AU"],[15,23,"AU"],[16,23,"AU"],[17,23,"AU"],[18,23,"AU"],[19,23,"AU"],[20,23,"AU"],[21,23,"AU"],[22,23,"AU"],[23,23,"AU"],[24,23,"AU"],[25,23,"AU"],[26,23,"AU"],[27,23,"AU"],[28,23,"AU"],[29,23,"AU"],[30,23,"AU"],[31,23,"AU"],[32,23,"AU"],[33,23,"AU"],[34,23,"AU"],[35,23,"AU"],[36,23,"AU"],[37,23,"AU"],[38,23,"AU"],[39,23,"AU"],[4,24,"AU"],[5,24,"AU"],[6,24,"AU"],[7,24,"AU"],[8,24,"AU"],[9,24,"AU"],[10,24,"AU"],[11,24,"AU"],[12,24,"AU"],[13,24,"AU"],[14,24,"AU"],[15,24,"AU"],[20,24,"AU"],[21,24,"AU"],[22,24,"AU"],[23,24,"AU"],[24,24,"AU"],[25,24,"AU"],[26,24,"AU"],[27,24,"AU"],[28,24,"AU"],[29,24,"AU"],[30,24,"AU"],[31,24,"AU"],[32,24,"AU"],[33,24,"AU"],[34,24,"AU"],[35,24,"AU"],[36,24,"AU"],[37,24,"AU"],[38,24,"AU"],[39,24,"AU"],[4,25,"AU"],[5,25,"AU"],[6,25,"AU"],[7,25,"AU"],[8,25,"AU"],[9,25,"AU"],[10,25,"AU"],[11,25,"AU"],[22,25,"AU"],[23,25,"AU"],[24,25,"AU"],[25,25,"AU"],[26,25,"AU"],[27,25,"AU"],[28,25,"AU"],[29,25,"AU"],[30,25,"AU"],[31,25,"AU"],[32,25,"AU"],[33,25,"AU"],[34,25,"AU"],[35,25,"AU"],[36,25,"AU"],[37,25,"AU"],[38,25,"AU"],[3,26,"AU"],[4,26,"AU"],[5,26,"AU"],[6,26,"AU"],[7,26,"AU"],[8,26,"AU"],[9,26,"AU"],[10,26,"AU"],[23,26,"AU"],[25,26,"AU"],[26,26,"AU"],[27,26,"AU"],[28,26,"AU"],[29,26,"AU"],[30,26,"AU"],[31,26,"AU"],[32,26,"AU"],[33,26,"AU"],[34,26,"AU"],[35,26,"AU"],[36,26,"AU"],[37,26,"AU"],[4,27,"AU"],[5,27,"AU"],[26,27,"AU"],[27,27,"AU"],[28,27,"AU"],[29,27,"AU"],[30,27,"AU"],[31,27,"AU"],[32,27,"AU"],[33,27,"AU"],[34,27,"AU"],[35,27,"AU"],[36,27,"AU"],[37,27,"AU"],[59,27,"NZ"],[24,28,"AU"],[26,28,"AU"],[27,28,"AU"],[28,28,"AU"],[29,28,"AU"],[30,28,"AU"],[31,28,"AU"],[32,28,"AU"],[33,28,"AU"],[34,28,"AU"],[35,28,"AU"],[36,28,"AU"],[60,28,"NZ"],[27,29,"AU"],[28,29,"AU"],[29,29,"AU"],[30,29,"AU"],[31,29,"AU"],[32,29,"AU"],[33,29,"AU"],[34,29,"AU"],[35,29,"AU"],[36,29,"AU"],[27,30,"AU"],[28,30,"AU"],[29,30,"AU"],[30,30,"AU"],[31,30,"AU"],[32,30,"AU"],[33,30,"AU"],[34,30,"AU"],[35,30,"AU"],[36,30,"AU"],[61,30,"NZ"],[29,31,"AU"],[30,31,"AU"],[32,31,"AU"],[33,31,"AU"],[61,31,"NZ"],[62,31,"NZ"],[63,31,"NZ"],[64,31,"NZ"],[60,32,"NZ"],[61,32,"NZ"],[62,32,"NZ"],[62,33,"NZ"],[32,34,"AU"],[34,34,"AU"],[60,34,"NZ"],[61,34,"NZ"],[32,35,"AU"],[33,35,"AU"],[34,35,"AU"],[58,35,"NZ"],[59,35,"NZ"],[33,36,"AU"],[34,36,"AU"],[58,36,"NZ"],[59,36,"NZ"],[56,37,"NZ"],[57,37,"NZ"],[58,37,"NZ"],[59,37,"NZ"],[54,38,"NZ"],[55,38,"NZ"],[56,38,"NZ"],[57,38,"NZ"],[54,39,"NZ"],[55,39,"NZ"],[56,39,"NZ"],[55,40,"NZ"]]}};
+const C = {
+  AT: ['Austria', 'Austrian'], CH: ['Switzerland', 'Swiss'], DE: ['Germany', 'German'],
+  NZ: ['New Zealand', 'New Zealander'], AU: ['Australia', 'Australian'], ES: ['Spain', 'Spanish'],
+  FR: ['France', 'French'], SE: ['Sweden', 'Swedish']
+};
+const ORDER = ['AT', 'CH', 'DE', 'NZ', 'AU', 'ES', 'FR', 'SE'];
+const START_Y = 1992;
+// [country, first month, last month] as "YYYY-MM", in the order lived
+const STINTS = [
+  ['AT', '1992-01', '2014-10'], ['CH', '2014-11', '2017-06'], ['AU', '2017-07', '2018-06'],
+  ['AT', '2018-07', '2018-08'], ['NZ', '2018-09', '2019-12'], ['FR', '2020-01', '2020-07'],
+  ['SE', '2020-08', '2020-12'], ['ES', '2021-01', '2021-08'], ['AT', '2021-09', '2021-12'],
+  ['DE', '2022-01', '2023-12'], ['AT', '2024-01', '2024-12']
+];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const idx = s => { const [y, m] = s.split('-').map(Number); return (y - START_Y) * 12 + m - 1; };
+const S = STINTS.map(([c, a, b]) => ({ c, a: idx(a), b: idx(b) }));
+const TOTAL = S[S.length - 1].b + 1;
+const label = i => MON[i % 12] + ' ' + (START_Y + Math.floor(i / 12));
+const dur = m => { const y = Math.floor(m / 12), r = m % 12, p = []; if (y) p.push(y + (y === 1 ? ' yr' : ' yrs')); if (r) p.push(r + (r === 1 ? ' mo' : ' mos')); return p.join(' ') || '0 mos'; };
+const stintAt = i => S.find(s => i >= s.a && i <= s.b);
+
+/* maps */
+const dots = { };
+function buildMap(el, m, gap) {
+  const NS = 'http://www.w3.org/2000/svg', g = gap, pad = 22;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 ${-pad} ${m.w * g} ${m.h * g + pad}`);
+  m.d.forEach(([x, y, c]) => {
+    const ci = document.createElementNS(NS, 'circle');
+    ci.setAttribute('cx', x * g + g / 2); ci.setAttribute('cy', y * g + g / 2); ci.setAttribute('r', g * .23);
+    if (c) { ci.dataset.c = c; (dots[c] = dots[c] || []).push(ci); }
+    svg.appendChild(ci);
+  });
+  // country name tags placed at the top of each country
+  Object.keys(dots).forEach(c => {
+    if (svg.querySelector(`[data-tag="${c}"]`) || !m.d.some(d => d[2] === c)) return;
+    const pts = m.d.filter(d => d[2] === c);
+    const cx = pts.reduce((a, d) => a + d[0], 0) / pts.length * g + g / 2;
+    const top = Math.min(...pts.map(d => d[1])) * g - 6;
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', cx); t.setAttribute('y', top); t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('class', 'tag'); t.dataset.tag = c; t.textContent = C[c][0];
+    svg.appendChild(t);
+  });
+  el.appendChild(svg);
+  svg.addEventListener('click', e => { const c = e.target.dataset && e.target.dataset.c; if (c) jumpTo(c); });
+  svg.addEventListener('mouseover', e => { const c = e.target.dataset && e.target.dataset.c; hl(c || null); });
+  svg.addEventListener('mouseleave', () => hl(null));
+}
+buildMap(document.getElementById('eu'), MAP.eu, 10);
+buildMap(document.getElementById('oc'), MAP.oc, 10);
+// equal heights: grow each map by its aspect ratio, cap the height on wide screens
+const PAD = 22, asp = m => m.w * 10 / (m.h * 10 + PAD);
+document.getElementById('eu').style.flex = asp(MAP.eu) + ' 1 0';
+document.getElementById('oc').style.flex = asp(MAP.oc) + ' 1 0';
+document.querySelector('.maps').style.setProperty('--mw', ((asp(MAP.eu) + asp(MAP.oc)) * 380 + 40) + 'px');
+const tags = c => document.querySelectorAll(`[data-tag="${c}"]`);
+
+/* timeline */
+const track = document.getElementById('track'), head = document.getElementById('head');
+S.forEach(s => {
+  const d = document.createElement('div');
+  d.className = 'seg'; d.dataset.c = s.c;
+  d.style.left = (s.a / TOTAL * 100) + '%';
+  d.style.width = ((s.b - s.a + 1) / TOTAL * 100) + '%';
+  d.innerHTML = `<span class="code">${s.c}</span><span class="yr">${START_Y + Math.floor(s.a / 12)}</span><i></i>`;
+  s.el = d; track.appendChild(d);
+});
+track.setAttribute('aria-valuemax', TOTAL);
+for (let y = START_Y; y <= START_Y + TOTAL / 12; y++) {
+  const t = document.createElement('span'), off = y - START_Y;
+  t.className = 'tk' + (off % 4 === 0 ? ' big' : '') + (off % 8 === 0 ? ' lab8' : '') + (off === 0 ? ' first' : '');
+  t.style.left = (off * 12 / TOTAL * 100) + '%';
+  if (off % 4 === 0) t.innerHTML = `<b>${y}</b>`;
+  track.appendChild(t);
+}
+// a label shows only when it has room and doesn't collide with the current one
+function layoutLabels(cur) {
+  const W = track.clientWidth, px = m => m / TOTAL * W, LW = 34;
+  const start = t => Math.min(px(t.a), W - LW);
+  const cx = start(cur);
+  S.forEach(t => {
+    const x = start(t), w = px(t.b - t.a + 1);
+    const room = t === cur || (w >= LW && (x + LW <= cx || x >= cx + LW));
+    t.el.classList.toggle('nolbl', !room);
+    t.el.classList.toggle('rt', px(t.a) + LW > W);
+  });
+}
+addEventListener('resize', () => render());
+
+/* mix list */
+const mix = document.getElementById('mix'), rows = {};
+ORDER.forEach(c => {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="nm">${C[c][1]}</span><span class="pc">0%</span><span class="du"></span><span class="bar"><i></i></span>`;
+  li.addEventListener('click', () => jumpTo(c));
+  li.addEventListener('mouseenter', () => hl(c));
+  li.addEventListener('mouseleave', () => hl(null));
+  rows[c] = li; mix.appendChild(li);
+});
+
+/* state */
+let pos = TOTAL - 1;
+function render() {
+  const s = stintAt(pos), cur = s.c;
+  const lived = pos + 1, months = {};
+  ORDER.forEach(c => months[c] = 0);
+  S.forEach(t => { if (t.a <= pos) months[t.c] += Math.min(pos, t.b) - t.a + 1; });
+  document.getElementById('place').textContent = C[cur][0];
+  document.getElementById('when').textContent = `${label(s.a)} – ${label(s.b)} · ${dur(s.b - s.a + 1)}`;
+  document.getElementById('year').textContent = START_Y + Math.floor(pos / 12);
+  document.getElementById('mo').textContent = `${label(pos)} · month ${lived} of ${TOTAL}`;
+  document.getElementById('mixcap').textContent = lived === TOTAL ? `${TOTAL} months, as of 2024` : `after ${dur(lived)}`;
+  head.style.left = ((pos + .5) / TOTAL * 100) + '%';
+  track.setAttribute('aria-valuenow', lived);
+  track.setAttribute('aria-valuetext', `${label(pos)}, ${C[cur][0]}`);
+  S.forEach(t => { t.el.classList.toggle('cur', t === s); t.el.classList.toggle('past', t.b < pos && t !== s); });
+  layoutLabels(s);
+  ORDER.forEach(c => {
+    const m = months[c], li = rows[c];
+    li.querySelector('.pc').textContent = (m / lived * 100).toFixed(1) + '%';
+    li.querySelector('.du').textContent = m ? dur(m) : 'not yet';
+    li.querySelector('.bar i').style.width = (m / lived * 100) + '%';
+    li.classList.toggle('zero', !m); li.classList.toggle('cur', c === cur);
+    (dots[c] || []).forEach(d => { d.classList.toggle('cur', c === cur); d.classList.toggle('v', m > 0 && c !== cur); });
+    tags(c).forEach(t => t.classList.toggle('on', c === cur || c === hlC));
+  });
+}
+let hlC = null;
+function hl(c) {
+  hlC = c;
+  track.classList.toggle('hlmode', !!c); mix.classList.toggle('hlmode', !!c);
+  S.forEach(t => t.el.classList.toggle('hl', t.c === c));
+  ORDER.forEach(k => { rows[k].classList.toggle('hl', k === c); (dots[k] || []).forEach(d => d.classList.toggle('hl', k === c)); });
+  render();
+}
+function setPos(p) { pos = Math.max(0, Math.min(TOTAL - 1, Math.round(p))); render(); }
+function jumpTo(c) {
+  stop();
+  const list = S.filter(t => t.c === c);
+  const here = list.findIndex(t => pos >= t.a && pos <= t.b);
+  const next = list[(here + 1) % list.length] || list[0];
+  setPos(next.a + Math.min(6, Math.floor((next.b - next.a) / 2)));
+}
+
+/* drag + keys */
+const fromX = x => { const r = track.getBoundingClientRect(); return (x - r.left) / r.width * TOTAL; };
+track.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) setPos(fromX(e.clientX)); });
+track.addEventListener('pointerdown', e => {
+  stop(); track.setPointerCapture(e.pointerId); setPos(fromX(e.clientX));
+  const mv = ev => setPos(fromX(ev.clientX));
+  const up = () => { track.removeEventListener('pointermove', mv); track.removeEventListener('pointerup', up); track.removeEventListener('pointercancel', up); };
+  track.addEventListener('pointermove', mv); track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
+});
+track.addEventListener('keydown', e => {
+  const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 12, PageDown: -12 }[e.key];
+  if (k) { e.preventDefault(); stop(); setPos(pos + k * (e.shiftKey ? 12 : 1)); }
+  if (e.key === 'Home') { e.preventDefault(); stop(); setPos(0); }
+  if (e.key === 'End') { e.preventDefault(); stop(); setPos(TOTAL - 1); }
+});
+
+function stop() {}
+render();
+</script>
+</body>
+</html>

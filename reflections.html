@@ -14,16 +14,19 @@
 html,body{background:#000;color:#fff}
 body{font-family:'NHD',"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1360px;margin:0 auto;padding:clamp(28px,6vw,80px) clamp(20px,5vw,72px) 56px}
-.back{display:inline-flex;align-items:center;gap:7px;margin-bottom:clamp(28px,4vw,48px);font-size:13px;color:rgba(255,255,255,.65);text-decoration:none}
+.back{display:inline-flex;align-items:center;gap:7px;margin-bottom:clamp(20px,3vw,36px);font-size:13px;color:rgba(255,255,255,.65);text-decoration:none}
 .back:hover{color:#fff}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
-h1{font-weight:700;font-size:clamp(48px,8vw,112px);letter-spacing:-.035em;line-height:.92}
+h1{font-weight:700;font-size:clamp(34px,4.6vw,60px);letter-spacing:-.03em;line-height:1}
 .sub{margin-top:14px;font-size:clamp(12px,1.2vw,16px);color:rgba(255,255,255,.7)}
 .sub span{margin:0 .5em;opacity:.5}
 .logo{width:34px;height:34px;mix-blend-mode:screen;flex:none;margin-top:12px}
 .intro{margin-top:clamp(28px,4vw,44px);max-width:560px;font-size:clamp(14px,1.3vw,17px);line-height:1.55;color:rgba(255,255,255,.75)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,44px) clamp(18px,2vw,28px);margin-top:clamp(40px,6vw,72px)}
-a.card{display:block;color:inherit;text-decoration:none;opacity:0;transform:translateY(14px);animation:up .7s cubic-bezier(.2,.8,.2,1) forwards}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,44px) clamp(18px,2vw,28px);margin-top:clamp(28px,4vw,48px)}
+a.card{display:block;color:inherit;text-decoration:none;opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+a.card.in{opacity:1;transform:none}
+.edge{position:fixed;left:0;right:0;bottom:0;height:min(18vh,140px);background:linear-gradient(rgba(0,0,0,0),#000 85%);pointer-events:none;transition:opacity .5s;z-index:5}
+.edge.off{opacity:0}
 .thumb{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .4s;filter:brightness(.88)}
 .thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);pointer-events:none}
@@ -39,11 +42,10 @@ a.card:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:14p
 footer{margin-top:clamp(56px,8vw,104px);padding-top:20px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:16px;font-size:12px;color:rgba(255,255,255,.5)}
 footer a{color:#fff;text-decoration:none}
 footer a:hover{text-decoration:underline}
-@keyframes up{to{opacity:1;transform:none}}
 @media (max-width:1024px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.grid{grid-template-columns:1fr}}
 @media (hover:none){.thumb img{filter:none}}
-@media (prefers-reduced-motion:reduce){a.card{animation:none;opacity:1;transform:none}*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){a.card{opacity:1;transform:none}*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -77,13 +79,29 @@ ITEMS.forEach(([title, desc, href, img], i) => {
   const ext = /^https?:/.test(href);
   const a = document.createElement('a');
   a.className = 'card'; a.href = href;
-  a.style.animationDelay = (i * 70) + 'ms';
   if (ext) { a.target = '_blank'; a.rel = 'noopener'; }
   a.innerHTML = `<div class="thumb"><img src="${img}" alt="" loading="lazy">${ext ? '<span class="tag">External</span>' : ''}</div>
     <div class="meta"><span class="num">${String(i + 1).padStart(2, '0')}</span><h2>${title}<span class="arr">${ext ? '↗' : '→'}</span></h2></div>
     <p class="desc">${desc}</p>`;
   grid.appendChild(a);
 });
+// cards rise in as they scroll into view, a row at a time
+const cards = [...grid.children];
+const cols = () => getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+function reveal() {
+  const n = cols();
+  cards.forEach((c, i) => {
+    if (c.classList.contains('in') || c.getBoundingClientRect().top > innerHeight * .94) return;
+    c.style.transitionDelay = (i % n) * 90 + 'ms';
+    c.classList.add('in');
+  });
+}
+addEventListener('scroll', reveal, { passive: true }); addEventListener('resize', reveal);
+reveal(); setTimeout(reveal, 300);
+// a soft fade at the bottom edge hints there is more, and goes away at the end
+const edge = document.createElement('div'); edge.className = 'edge'; document.body.appendChild(edge);
+const edgeCheck = () => edge.classList.toggle('off', scrollY + innerHeight >= document.documentElement.scrollHeight - 60);
+addEventListener('scroll', edgeCheck, { passive: true }); addEventListener('resize', edgeCheck); edgeCheck();
 </script>
 </body>
 </html>
